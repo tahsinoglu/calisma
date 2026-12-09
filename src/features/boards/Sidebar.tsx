@@ -3,6 +3,7 @@ import { Logo } from "../../ui/Logo";
 import { lastBoardKey, runAction, useBoardActions } from "./boardActions";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../lib/auth";
+import { WorkspaceSwitcher } from "../workspace/WorkspaceSwitcher";
 import { useBoards, useProjects, useTreeMutations } from "../../lib/queries";
 import { errorText, supabase, type Board, type Project } from "../../lib/supabase";
 import { shortcutLabel } from "../../lib/platform";
@@ -36,7 +37,7 @@ type DialogState =
   | null;
 
 export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSearch: () => void }) {
-  const { member } = useAuth();
+  const { profile: member } = useAuth();
   const { boardId } = useParams();
   const navigate = useNavigate();
   const projects = useProjects();
@@ -152,6 +153,8 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
           {sidebarLeftIcon}
         </button>
       </div>
+
+      <WorkspaceSwitcher />
 
       <button className="et-sidebar__search" onClick={onSearch}>
         <span className="et-sidebar__search-icon">{searchIcon}</span>

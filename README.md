@@ -3,6 +3,7 @@
 _(Eski çalışma adı: Ekip Tahtası. Kod içindeki `et-` CSS/anahtar önekleri o dönemden kalmadır.)_
 
 Excalidraw tuvali + not/görev paneli + bildirimli hatırlatmalar. Küçük ekipler için, Türkçe arayüz.
+Herkes e-postasıyla kaydolabilir; her kişinin kendi ekibi olur, ekiplere davetle katılınır.
 
 - Ön yüz: Vite + React + TypeScript, Excalidraw kaynak kopyası (`excalidraw/`, bkz. `EXCALIDRAW_DEGISIKLIKLER.md`)
 - Arka uç: Supabase (giriş, Postgres, Storage, Edge Function, cron)
@@ -47,7 +48,10 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
   - `..._kaydetme.sql`: kaydetme + çakışma uyarısı
   - `..._yonetici_daveti.sql`: yalnızca davetliler girebilir; yönetici de davetle eklenir
   - `..._bildirimler.sql`: web push abonelikleri, bildirim kuyruğu, görev atama tetikleyicisi, hatırlatma/sabah özeti, pg_cron işleri
-- **İlk yönetici:** `insert into public.invites (email, role) values ('<eposta>', 'admin');` — sonra bu e-postayla giriş yapılır.
+  - `..._acik_kayit.sql`: **açık kayıt ve çoklu ekip** (aşağıya bakın). Eski `members`/`invites` tabloları
+    `profiles`, `workspaces`, `workspace_members`, `workspace_invites` tablolarına taşındı; eski ekip "Ekibimiz" adını aldı.
+  - `..._ekip_hesap_silme.sql`: hesap silinince boş kalan ekip silinir, yöneticisiz kalan ekipte en eski üye yönetici olur
+- **Kayıt:** ayrı bir kurulum gerekmez. Giriş ekranına e-posta yazan herkes kod alır; hesabı yoksa açılır.
 - Auth ayarları (Management API `PATCH /v1/projects/<ref>/config/auth`):
   `site_url = https://musved.vercel.app`, `uri_allow_list = https://musved.vercel.app/**, https://ekip-tahtasi.vercel.app/**, http://localhost:5173/**, http://localhost:4173/**`, `mailer_otp_length = 6`,
   e-posta konusu `musved giriş kodu: {{ .Token }}`, gönderen adı `musved`.
@@ -55,6 +59,23 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
   ekip dışına e-posta göndermek için **özel SMTP gerekir** (bkz. aşağıdaki SMTP bölümü).
 - Ön yüz ortam değişkenleri (`.env`, git'e girmez; örnek `.env.example`):
   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API Keys → publishable; herkese açık anahtardır).
+
+### 3a. Açık kayıt ve ekipler
+- Kayıt olan kişiye otomatik profil (`profiles`) açılır. Bekleyen daveti varsa o ekip(ler)e katılır;
+  yoksa kendi ekibi (`<ad> ekibi`) kurulur ve yöneticisi olur (`handle_new_user` tetikleyicisi).
+- Bir kişi birden çok ekipte olabilir; kenar çubuğunun üstündeki ekip adından ekipler arasında geçilir,
+  yeni ekip kurulur (`create_workspace`, kişi başı en fazla 20 ekip).
+- Projeler, tahtalar, notlar ve görevler `workspace_id` taşır; tahta/not ekip kimliğini üst kayıttan alır
+  (tetikleyiciler), ekipler arası taşıma engellenir. RLS kuralları: `is_ws_member(ws)` / `is_ws_admin(ws)`.
+- Davet: Ayarlar → Ekip. Kişi zaten kayıtlıysa hemen eklenir ve bildirim alır; değilse davet bekler ve giriş
+  kodu e-postası gider (`invite_to_workspace`, ekip başına en fazla 50 kişi).
+- Yönetici: ekip adını değiştirir, üye çıkarır, yönetici atar, ekibi siler. Ekipte en az bir yönetici kalmalıdır.
+  Herkes ekipten ayrılabilir.
+- Görseller: Storage'daki dosyayı yalnızca, o dosyayı kullanan bir tahtanın ekibindeki kişiler okuyabilir
+  (`can_read_board_file`).
+- Bildirim bağlantıları `?w=<ekip>` taşır; uygulama ilgili ekibe kendiliğinden geçer.
+- **Not:** Giriş e-postaları kişisel Gmail SMTP'si üzerinden gider (saatte en fazla 30 e-posta, Gmail'in günlük
+  sınırı ~500). Kullanıcı sayısı artarsa Resend/Postmark gibi bir e-posta servisine geçilmeli.
 
 ### 4. Görseller (Storage)
 - Yapıştırılan görseller sahne JSON'una gömülmez. Kaydetme sırasında `board-files` Storage alanına

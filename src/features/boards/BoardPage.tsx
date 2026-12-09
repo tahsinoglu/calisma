@@ -14,7 +14,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { SidebarToggle } from "../../app/SidebarToggle";
-import { LAST_BOARD_KEY } from "../../app/HomePage";
+import { lastBoardInWsKey } from "../../app/HomePage";
+import { useWorkspace } from "../../lib/workspace";
 import { useSystemTheme } from "../../lib/useSystemTheme";
 import { errorText } from "../../lib/supabase";
 import { useBoards, useProjects } from "../../lib/queries";
@@ -49,11 +50,24 @@ export function BoardPage() {
     refetchOnWindowFocus: false,
   });
 
+  // Tahta başka bir ekibinizdeyse (ör. paylaşılan bağlantıdan gelindiyse) o ekibe geç
+  const ws = useWorkspace();
+  const boardWs = query.data?.workspace_id;
+  const wrongWs = !!boardWs && boardWs !== ws.current.id;
+  // Yalnızca tahta yüklendiğinde bakılır; kullanıcı ekip değiştirirse geri çevrilmez
+  const selectWs = ws.select;
+  const currentWsRef = useRef(ws.current.id);
+  currentWsRef.current = ws.current.id;
   useEffect(() => {
-    if (query.data) localStorage.setItem(LAST_BOARD_KEY, query.data.id);
-  }, [query.data]);
+    if (boardWs && boardWs !== currentWsRef.current) selectWs(boardWs);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardWs]);
 
-  if (query.isLoading) return <div className="et-board-loading">Tahta yükleniyor…</div>;
+  useEffect(() => {
+    if (query.data && !wrongWs) localStorage.setItem(lastBoardInWsKey(query.data.workspace_id), query.data.id);
+  }, [query.data, wrongWs]);
+
+  if (query.isLoading || wrongWs) return <div className="et-board-loading">Tahta yükleniyor…</div>;
   if (query.error)
     return <BoardMessage text={"Tahta yüklenemedi: " + errorText(query.error)} />;
   if (!query.data)

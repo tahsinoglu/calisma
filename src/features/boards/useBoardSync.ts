@@ -19,6 +19,7 @@ export interface StoredScene {
 export interface LoadedBoard {
   id: string;
   name: string;
+  workspace_id: string;
   scene: StoredScene;
   version: number;
 }
@@ -30,7 +31,7 @@ const POLL_MS = 20_000;
 export async function loadBoard(boardId: string): Promise<LoadedBoard | null> {
   const { data, error } = await supabase
     .from("boards")
-    .select("id, name, scene, version")
+    .select("id, name, workspace_id, scene, version")
     .eq("id", boardId)
     .maybeSingle();
   if (error) throw error;

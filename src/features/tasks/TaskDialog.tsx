@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useMember } from "../../lib/auth";
+import { useMember } from "../../lib/workspace";
 import { fromLocalInput, toLocalInput, formatDateTime } from "../../lib/dates";
 import { STATUS_LABEL, useTaskMutations, type Task, type TaskInput, type TaskStatus } from "../../lib/notesTasks";
 import { useBoards, useMembers, useProjects } from "../../lib/queries";

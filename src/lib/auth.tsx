@@ -1,33 +1,31 @@
 import type { Session } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { supabase, type Member } from "./supabase";
+import { supabase, type Profile } from "./supabase";
 
 interface AuthState {
   loading: boolean;
   session: Session | null;
-  /** Ekip üyeliği; giriş yapmış ama davetli olmayan kullanıcıda null. */
-  member: Member | null;
-  refreshMember: () => Promise<void>;
+  /** Kişinin profili (kayıt olunca otomatik oluşur) */
+  profile: Profile | null;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [member, setMember] = useState<Member | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const qc = useQueryClient();
 
-  const loadMember = async (s: Session | null) => {
+  const loadProfile = async (s: Session | null) => {
     if (!s) {
-      setMember(null);
+      setProfile(null);
       return;
     }
-    const { data } = await supabase
-      .from("members")
-      .select("*")
-      .eq("user_id", s.user.id)
-      .maybeSingle();
-    setMember((data as Member) ?? null);
+    const { data } = await supabase.from("profiles").select("*").eq("user_id", s.user.id).maybeSingle();
+    setProfile((data as Profile) ?? null);
   };
 
   useEffect(() => {
@@ -35,26 +33,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
       setSession(data.session);
-      await loadMember(data.session);
+      await loadProfile(data.session);
       setLoading(false);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      // Başka hesapla girilirse önceki hesabın verisi görünmesin
+      if (event === "SIGNED_OUT") qc.clear();
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         // Supabase önerisi: dinleyici içinde await etme, bir sonraki tura bırak
-        setTimeout(() => loadMember(s).finally(() => setLoading(false)), 0);
+        setTimeout(() => loadProfile(s).finally(() => setLoading(false)), 0);
       }
     });
     return () => {
       active = false;
       sub.subscription.unsubscribe();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <AuthContext.Provider
-      value={{ loading, session, member, refreshMember: () => loadMember(session) }}
-    >
+    <AuthContext.Provider value={{ loading, session, profile, refreshProfile: () => loadProfile(session) }}>
       {children}
     </AuthContext.Provider>
   );
@@ -64,10 +63,4 @@ export function useAuth(): AuthState {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("AuthProvider eksik");
   return ctx;
-}
-
-export function useMember(): Member {
-  const { member } = useAuth();
-  if (!member) throw new Error("Üye bilgisi yok");
-  return member;
 }

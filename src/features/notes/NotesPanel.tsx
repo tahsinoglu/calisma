@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useMember } from "../../lib/auth";
+import { useMember } from "../../lib/workspace";
 import { formatDateTime } from "../../lib/dates";
 import { renderMarkdown } from "../../lib/markdown";
 import { useNoteMutations, useNotes, type Note } from "../../lib/notesTasks";

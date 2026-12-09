@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "../lib/auth";
+import { useMyWorkspaces, WorkspaceProvider } from "../lib/workspace";
+import { NoWorkspacePage } from "../features/workspace/NoWorkspacePage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { BoardPage } from "../features/boards/BoardPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
@@ -28,11 +30,22 @@ export function App() {
   );
 }
 
-/** Giriş yapılmamışsa veya ekipte değilse giriş ekranı; değilse uygulama. */
+/** Giriş yapılmamışsa giriş ekranı; ekibi yoksa ekip kurma ekranı; değilse uygulama. */
 function Gate() {
-  const { loading, session, member } = useAuth();
-  if (loading) return <div className="et-splash" />;
-  if (!session || !member) return <LoginPage />;
+  const { loading, session, profile } = useAuth();
+  const workspaces = useMyWorkspaces(profile?.user_id);
+  if (loading || (profile && workspaces.isLoading)) return <div className="et-splash" />;
+  if (!session || !profile) return <LoginPage />;
+  const list = workspaces.data ?? [];
+  if (!list.length) return <NoWorkspacePage onCreated={() => workspaces.refetch()} />;
+  return (
+    <WorkspaceProvider list={list} refresh={workspaces.refetch}>
+      <AppRoutes />
+    </WorkspaceProvider>
+  );
+}
+
+function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>

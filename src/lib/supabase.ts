@@ -21,6 +21,20 @@ export const supabase = createClient(url, key, {
 
 export type Role = "admin" | "member";
 
+export interface Profile {
+  user_id: string;
+  email: string;
+  display_name: string;
+  created_at: string;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  created_at: string;
+}
+
+/** Ekip üyesi: profil + o ekipteki rolü */
 export interface Member {
   user_id: string;
   email: string;
@@ -39,6 +53,7 @@ export interface Project {
 export interface Board {
   id: string;
   project_id: string;
+  workspace_id: string;
   name: string;
   position: number;
   archived_at: string | null;

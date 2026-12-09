@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../../app/PageHeader";
-import { useMember } from "../../lib/auth";
+import { useMember } from "../../lib/workspace";
 import { STATUS_LABEL, useTasks, type Task, type TaskStatus } from "../../lib/notesTasks";
 import { useMembers } from "../../lib/queries";
 import { PlusIcon } from "../../ui/icons";

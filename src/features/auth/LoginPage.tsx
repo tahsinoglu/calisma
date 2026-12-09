@@ -1,37 +1,18 @@
 import { Logo } from "../../ui/Logo";
 import { useState } from "react";
 import { errorText, supabase } from "../../lib/supabase";
-import { useAuth } from "../../lib/auth";
 
 /**
- * E-posta ile giriş: önce davetli mi diye bakılır, sonra e-postaya 6 haneli kod + bağlantı gider.
+ * E-posta ile giriş ve kayıt: e-postaya 6 haneli kod + bağlantı gider. Hesabı olmayan kişi için
+ * hesap otomatik açılır (kendi ekibiyle; davet edilmişse davet eden ekibe katılır).
  * iPhone/iPad ana ekran uygulamasında bağlantı Safari'de açılacağı için kod kutusu her zaman gösterilir.
  */
 export function LoginPage() {
-  const { session, member } = useAuth();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Giriş yapmış ama ekipte olmayan kullanıcı
-  if (session && !member) {
-    return (
-      <div className="et-auth">
-        <div className="et-auth__card">
-          <h1 className="et-auth__title">Davetiniz yok</h1>
-          <p className="et-auth__text">
-            <b>{session.user.email}</b> adresi ekibe eklenmemiş. Ekip yöneticisinden sizi davet etmesini
-            isteyin, sonra tekrar giriş yapın.
-          </p>
-          <button className="et-btn" onClick={() => supabase.auth.signOut()}>
-            Çıkış yap
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,12 +21,6 @@ export function LoginPage() {
     if (!addr) return;
     setBusy(true);
     try {
-      const { data: allowed, error: rpcErr } = await supabase.rpc("can_sign_in", { p_email: addr });
-      if (rpcErr) throw rpcErr;
-      if (!allowed) {
-        setError("Bu e-posta ekibe davet edilmemiş. Yöneticiden davet isteyin.");
-        return;
-      }
       const { error: otpErr } = await supabase.auth.signInWithOtp({
         email: addr,
         options: { emailRedirectTo: window.location.origin + window.location.pathname },
@@ -80,7 +55,10 @@ export function LoginPage() {
         </h1>
         {step === "email" ? (
           <form onSubmit={sendCode}>
-            <p className="et-auth__text">E-posta adresinizi yazın, size bir giriş kodu gönderelim.</p>
+            <p className="et-auth__text">
+              E-posta adresinizi yazın, size bir giriş kodu gönderelim. Hesabınız yoksa otomatik açılır, şifre
+              gerekmez.
+            </p>
             <input
               className="et-input"
               type="email"
@@ -94,7 +72,7 @@ export function LoginPage() {
             />
             {error && <p className="et-auth__error">{error}</p>}
             <button className="et-btn et-btn--primary et-btn--block" disabled={busy}>
-              {busy ? "Gönderiliyor…" : "Giriş kodu gönder"}
+              {busy ? "Gönderiliyor…" : "Giriş yap / Kaydol"}
             </button>
           </form>
         ) : (
