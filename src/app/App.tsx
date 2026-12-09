@@ -4,10 +4,10 @@ import { AuthProvider, useAuth } from "../lib/auth";
 import { LoginPage } from "../features/auth/LoginPage";
 import { BoardPage } from "../features/boards/BoardPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
+import { TasksPage } from "../features/tasks/TasksPage";
 import { Toaster } from "../ui/toast";
 import { HomePage } from "./HomePage";
 import { Layout } from "./Layout";
-import { PageHeader } from "./PageHeader";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,21 +38,10 @@ function Gate() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="t/:boardId" element={<BoardPage />} />
-        <Route path="gorevler" element={<TasksPlaceholder />} />
+        <Route path="gorevler" element={<TasksPage />} />
         <Route path="ayarlar" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
-  );
-}
-
-function TasksPlaceholder() {
-  return (
-    <div className="et-page">
-      <PageHeader title="Görevler" />
-      <div className="et-page__body et-empty">
-        <p className="et-muted">Görevler bir sonraki aşamada geliyor.</p>
-      </div>
-    </div>
   );
 }

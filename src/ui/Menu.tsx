@@ -74,6 +74,7 @@ export function Menu({
     <div
       ref={ref}
       className="et-menu"
+      data-prevent-outside-click
       role="menu"
       style={{ top: pos.top, left: pos.left }}
       onKeyDown={onKeyDown}

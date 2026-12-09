@@ -25,7 +25,7 @@ export function Dialog({
   }, [onClose]);
 
   return createPortal(
-    <div className="et-dialog__backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="et-dialog__backdrop" data-prevent-outside-click onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="et-dialog" role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }}>
         <h2 className="et-dialog__title">{title}</h2>
         {children}

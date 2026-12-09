@@ -1,7 +1,7 @@
-import { CaptureUpdateAction, Excalidraw, MainMenu, restoreElements } from "@excalidraw/excalidraw";
+import { CaptureUpdateAction, Excalidraw, MainMenu, Sidebar, restoreElements } from "@excalidraw/excalidraw";
 import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { SidebarToggle } from "../../app/SidebarToggle";
 import { LAST_BOARD_KEY } from "../../app/HomePage";
@@ -13,6 +13,14 @@ import { loadBoardFiles, referencedFileIds, uploadMissingFiles } from "./files";
 import { AutoNoteController } from "./autoNote";
 import { useUserSettings } from "../../lib/settings";
 import { toast } from "../../ui/toast";
+import { notesIcon, tasksIcon } from "../../ui/icons";
+import { NotesPanel } from "../notes/NotesPanel";
+import { BoardTasksPanel } from "../tasks/BoardTasksPanel";
+import { useNotes, useTasks } from "../../lib/notesTasks";
+import { BoardContext, describe, pickSelected, type BoardCtx } from "./boardContext";
+
+const PANEL = "ekip";
+type PanelTab = "notlar" | "gorevler";
 
 /** Tahta sayfası: /t/:boardId */
 export function BoardPage() {
@@ -143,6 +151,64 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     beforeSave,
   });
 
+  // ── Seçili öğe (not/görev bağlamak için) ──
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
+  const selKey = useRef("");
+  const trackSelection = (appState: AppState, elements: readonly { id: string }[]) => {
+    const key = Object.keys(appState.selectedElementIds).join(",");
+    if (key === selKey.current) return;
+    selKey.current = key;
+    setSelectedElementId(
+      pickSelected(appState.selectedElementIds, elements as Parameters<typeof pickSelected>[1]),
+    );
+  };
+
+  const focusElement = useCallback(
+    (elementId: string) => {
+      if (!api) return false;
+      const el = api.getSceneElements().find((e) => e.id === elementId);
+      if (!el) return false;
+      api.setViewport({ target: el, fit: "scale-down", animation: true });
+      api.selection.select(el.id);
+      return true;
+    },
+    [api],
+  );
+  const describeElement = useCallback(
+    (elementId: string) => describe(api?.getSceneElementsIncludingDeleted().find((e) => e.id === elementId)),
+    // seçim değişince yeniden hesaplansın (yeni öğeler)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [api, selectedElementId],
+  );
+  const ctx: BoardCtx = useMemo(
+    () => ({ boardId: board.id, api, selectedElementId, focusElement, describeElement }),
+    [board.id, api, selectedElementId, focusElement, describeElement],
+  );
+
+  // ── Sağ panel ve adres parametreleri (?panel=notlar|gorevler, ?el=<öğe>) ──
+  const [params, setParams] = useSearchParams();
+  const notes = useNotes();
+  const tasks = useTasks();
+  const noteCount = notes.data?.filter((n) => n.board_id === board.id).length ?? 0;
+  const openTaskCount = tasks.data?.filter((t) => t.board_id === board.id && t.status !== "done").length ?? 0;
+  useEffect(() => {
+    if (!api) return;
+    const panel = params.get("panel") as PanelTab | null;
+    const el = params.get("el");
+    if (!panel && !el) return;
+    if (panel) api.toggleSidebar({ name: PANEL, tab: panel, force: true });
+    if (el) {
+      // görseller yüklensin diye kısa bir gecikme
+      window.setTimeout(() => {
+        if (!focusElement(el)) toast("Bağlı öğe tuvalde bulunamadı", "warning");
+      }, 150);
+    }
+    const next = new URLSearchParams(params);
+    next.delete("panel");
+    next.delete("el");
+    setParams(next, { replace: true });
+  }, [api, params, setParams, focusElement]);
+
   // Kişisel görünüm (kaydırma/yakınlaştırma) bu cihazda tahta başına saklanır
   const initialData = useMemo(() => {
     let view: Partial<AppState> = {};
@@ -170,6 +236,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
   };
 
   return (
+    <BoardContext.Provider value={ctx}>
     <div className="board-canvas">
       <Excalidraw
         langCode="tr-TR"
@@ -180,17 +247,33 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         onChange={(elements, appState, files) => {
           sync.onChange(elements, appState, files);
           autoNote?.onChange(appState);
+          trackSelection(appState, elements);
           rememberViewport(appState);
         }}
         onImagesInserted={(images) => {
           if (autoNoteEnabled) autoNote?.onImagesInserted(images);
         }}
         UIOptions={{
+          // Sağ panel, tuval bu genişliği geçince sabitlenir (sol kenar çubuğuyla iPad yatayda da)
+          dockedSidebarBreakpoint: 860,
           canvasActions: {
             // Bizim kaydetme/yükleme sistemimiz var; dosyaya kaydet/aç menüde kalsın, ama sahne sıfırlama yok
             clearCanvas: false,
           },
         }}
+        renderTopRightUI={() => (
+          <Sidebar.Trigger
+            name={PANEL}
+            tab="notlar"
+            icon={notesIcon}
+            title="Notlar ve görevler"
+            className="et-panel-trigger"
+          >
+            {noteCount + openTaskCount > 0 ? (
+              <span className="et-panel-trigger__count">{noteCount + openTaskCount}</span>
+            ) : null}
+          </Sidebar.Trigger>
+        )}
         renderTopLeftUI={() => (
           <div className="et-board-title">
             <SidebarToggle />
@@ -212,8 +295,34 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           <MainMenu.DefaultItems.Preferences />
           <MainMenu.DefaultItems.ChangeCanvasBackground />
         </MainMenu>
+        <Sidebar name={PANEL} docked className="et-sidebar-panel">
+          <Sidebar.Tabs>
+            <Sidebar.Header>
+              <Sidebar.TabTriggers>
+                <Sidebar.TabTrigger tab="notlar">
+                  <span className="et-tab">
+                    {notesIcon} Notlar{noteCount ? <span className="et-tab__count">{noteCount}</span> : null}
+                  </span>
+                </Sidebar.TabTrigger>
+                <Sidebar.TabTrigger tab="gorevler">
+                  <span className="et-tab">
+                    {tasksIcon} Görevler
+                    {openTaskCount ? <span className="et-tab__count">{openTaskCount}</span> : null}
+                  </span>
+                </Sidebar.TabTrigger>
+              </Sidebar.TabTriggers>
+            </Sidebar.Header>
+            <Sidebar.Tab tab="notlar">
+              <NotesPanel />
+            </Sidebar.Tab>
+            <Sidebar.Tab tab="gorevler">
+              <BoardTasksPanel />
+            </Sidebar.Tab>
+          </Sidebar.Tabs>
+        </Sidebar>
       </Excalidraw>
     </div>
+    </BoardContext.Provider>
   );
 }
 

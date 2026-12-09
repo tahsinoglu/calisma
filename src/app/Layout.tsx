@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "../features/boards/Sidebar";
+import { SearchDialog } from "../features/search/SearchDialog";
 import { isModKey } from "../lib/platform";
 
 const SIDEBAR_KEY = "et.sidebarOpen";
@@ -23,7 +24,7 @@ export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     isNarrow() ? false : localStorage.getItem(SIDEBAR_KEY) !== "0",
   );
-  const [, setSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((o) => {
@@ -38,16 +39,24 @@ export function Layout() {
     if (isNarrow()) setSidebarOpen(false);
   }, [location.pathname]);
 
-  // Cmd/Ctrl + . : kenar çubuğu aç/kapat (Excalidraw'da boş bir kısayol)
+  // Kısayollar (yakalama aşamasında: Excalidraw'dan önce)
+  //  Cmd/Ctrl + K : arama (Excalidraw'daki "bağlantı ekle" yerine; o işlem sağ tık menüsünde duruyor)
+  //  Cmd/Ctrl + . : kenar çubuğu aç/kapat (Excalidraw'da boş)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isModKey(e) && !e.shiftKey && !e.altKey && e.key === ".") {
+      if (!isModKey(e) || e.altKey) return;
+      if (!e.shiftKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        e.stopPropagation();
+        setSearchOpen((o) => !o);
+      } else if (!e.shiftKey && e.key === ".") {
+        e.preventDefault();
+        e.stopPropagation();
         toggleSidebar();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [toggleSidebar]);
 
   return (
@@ -61,6 +70,7 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+      {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
     </ShellContext.Provider>
   );
 }

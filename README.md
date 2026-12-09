@@ -59,3 +59,13 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
 - Tarayıcı, indirilen görselleri `Cache Storage`'da (`et-board-files-v1`) saklar.
 - Tahta silinince Storage'daki dosyalar silinmez (başka tahta da kullanıyor olabilir). Ücretsiz plan 1 GB'tır;
   gerekirse ileride kullanılmayan dosyaları temizleyen bir iş eklenebilir.
+
+### 5. Kısayollar
+| Kısayol | İş |
+|---|---|
+| ⌘K / Ctrl+K | Arama (tahta, not, görev). Excalidraw'ın "bağlantı ekle" kısayolunun yerine geçer; o işlem sağ tık menüsünde duruyor. |
+| ⌘. / Ctrl+. | Sol kenar çubuğunu aç/kapat |
+| ⌘Enter / Ctrl+Enter | Not veya görev formunu kaydet |
+| Excalidraw'ın tüm kısayolları | Aynen çalışır (T metin, Space+sürükle, ⌘Z ...) |
+
+Not/görev formlarında yazarken tuşlar Excalidraw'a iletilmez (ör. "r" yazınca dikdörtgen aracı seçilmez).
