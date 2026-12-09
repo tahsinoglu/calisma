@@ -1,0 +1,6 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+html, body, #root { margin: 0; height: 100%; overflow: hidden; }
+.board-canvas { position: fixed; inset: 0; }
