@@ -1,0 +1,178 @@
+import { CaptureUpdateAction, Excalidraw, MainMenu, restoreElements } from "@excalidraw/excalidraw";
+import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { SidebarToggle } from "../../app/SidebarToggle";
+import { LAST_BOARD_KEY } from "../../app/HomePage";
+import { useSystemTheme } from "../../lib/useSystemTheme";
+import { errorText } from "../../lib/supabase";
+import { useBoards, useProjects } from "../../lib/queries";
+import { loadBoard, useBoardSync, type LoadedBoard, type SaveStatus } from "./useBoardSync";
+
+/** Tahta sayfası: /t/:boardId */
+export function BoardPage() {
+  const { boardId } = useParams();
+  const navigate = useNavigate();
+  const query = useQuery({
+    queryKey: ["board", boardId],
+    queryFn: () => loadBoard(boardId!),
+    enabled: !!boardId,
+    // Excalidraw kendi durumunu tutar; arka planda yeniden çekip tuvali sıfırlamasın
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(() => {
+    if (query.data) localStorage.setItem(LAST_BOARD_KEY, query.data.id);
+  }, [query.data]);
+
+  if (query.isLoading) return <div className="et-board-loading">Tahta yükleniyor…</div>;
+  if (query.error)
+    return <BoardMessage text={"Tahta yüklenemedi: " + errorText(query.error)} />;
+  if (!query.data)
+    return (
+      <BoardMessage
+        text="Bu tahta bulunamadı. Silinmiş olabilir ya da bağlantı hatalı."
+        action={() => navigate("/")}
+      />
+    );
+  return <BoardEditor key={query.data.id} board={query.data} />;
+}
+
+function BoardMessage({ text, action }: { text: string; action?: () => void }) {
+  return (
+    <div className="et-page">
+      <header className="et-page__header">
+        <SidebarToggle />
+      </header>
+      <div className="et-page__body et-empty">
+        <p>{text}</p>
+        {action && (
+          <button className="et-btn" onClick={action}>
+            Ana sayfaya dön
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const viewportKey = (id: string) => `et.viewport.${id}`;
+
+function BoardEditor({ board }: { board: LoadedBoard }) {
+  const theme = useSystemTheme();
+  const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
+  const projects = useProjects();
+  const boards = useBoards();
+  const meta = boards.data?.find((b) => b.id === board.id);
+  const project = projects.data?.find((p) => p.id === meta?.project_id);
+  const boardName = meta?.name ?? board.name;
+
+  useEffect(() => {
+    document.title = `${boardName} · Ekip Tahtası`;
+    return () => {
+      document.title = "Ekip Tahtası";
+    };
+  }, [boardName]);
+
+  const onRemoteScene = useCallback(
+    (remote: LoadedBoard) => {
+      if (!api) return;
+      const elements = restoreElements(remote.scene.elements, null);
+      api.updateScene({ elements, captureUpdate: CaptureUpdateAction.NEVER });
+      sync.markClean(api.getSceneElementsIncludingDeleted(), remote.version);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [api],
+  );
+
+  const sync = useBoardSync({
+    boardId: board.id,
+    api,
+    initialVersion: board.version,
+    onRemoteScene,
+  });
+
+  // Kişisel görünüm (kaydırma/yakınlaştırma) bu cihazda tahta başına saklanır
+  const initialData = useMemo(() => {
+    let view: Partial<AppState> = {};
+    try {
+      view = JSON.parse(localStorage.getItem(viewportKey(board.id)) || "{}");
+    } catch {
+      /* yok say */
+    }
+    return {
+      elements: board.scene.elements ?? [],
+      appState: { ...board.scene.appState, ...view },
+      scrollToContent: !view.scrollX && (board.scene.elements?.length ?? 0) > 0,
+    };
+  }, [board]);
+
+  const viewTimer = useRef<number | null>(null);
+  const rememberViewport = (appState: AppState) => {
+    if (viewTimer.current) window.clearTimeout(viewTimer.current);
+    viewTimer.current = window.setTimeout(() => {
+      localStorage.setItem(
+        viewportKey(board.id),
+        JSON.stringify({ scrollX: appState.scrollX, scrollY: appState.scrollY, zoom: appState.zoom }),
+      );
+    }, 500);
+  };
+
+  return (
+    <div className="board-canvas">
+      <Excalidraw
+        langCode="tr-TR"
+        theme={theme}
+        aiEnabled={false}
+        initialData={initialData}
+        onExcalidrawAPI={setApi}
+        onChange={(elements, appState, files) => {
+          sync.onChange(elements, appState, files);
+          rememberViewport(appState);
+        }}
+        UIOptions={{
+          canvasActions: {
+            // Bizim kaydetme/yükleme sistemimiz var; dosyaya kaydet/aç menüde kalsın, ama sahne sıfırlama yok
+            clearCanvas: false,
+          },
+        }}
+        renderTopLeftUI={() => (
+          <div className="et-board-title">
+            <SidebarToggle />
+            <div className="et-board-title__text">
+              {project && <span className="et-board-title__project">{project.name}</span>}
+              <span className="et-board-title__name">{boardName}</span>
+            </div>
+            <SaveIndicator status={sync.status} />
+          </div>
+        )}
+      >
+        <MainMenu>
+          <MainMenu.DefaultItems.SaveAsImage />
+          <MainMenu.DefaultItems.Export />
+          <MainMenu.DefaultItems.SearchMenu />
+          <MainMenu.DefaultItems.CommandPalette />
+          <MainMenu.DefaultItems.Help />
+          <MainMenu.Separator />
+          <MainMenu.DefaultItems.Preferences />
+          <MainMenu.DefaultItems.ChangeCanvasBackground />
+        </MainMenu>
+      </Excalidraw>
+    </div>
+  );
+}
+
+function SaveIndicator({ status }: { status: SaveStatus }) {
+  const text: Record<SaveStatus, string> = {
+    idle: "",
+    dirty: "Kaydedilmedi",
+    saving: "Kaydediliyor…",
+    saved: "Kaydedildi",
+    error: "Kaydedilemedi",
+  };
+  if (!text[status]) return null;
+  return <span className={"et-save is-" + status}>{text[status]}</span>;
+}

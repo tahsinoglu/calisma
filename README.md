@@ -33,3 +33,21 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
 - Yayınlamak için: `VERCEL_TOKEN=<token> pnpm yayinla` (derler, `dist/` klasörünü üretime yükler).
 - Tek sayfa uygulama yönlendirmesi ve önbellek başlıkları: `public/vercel.json`.
 - Projenin Settings → Deployment Protection → "Vercel Authentication" ayarı **kapalı** olmalı, yoksa ekip üyeleri Vercel girişi ister.
+
+### 3. Supabase
+- Proje: `ekip-tahtasi` (ref `cdyvutzblzepvwkjcwhg`, bölge `ap-south-1`), ücretsiz plan.
+- Yönetim erişimi: Supabase hesabındaki **Access Tokens** sayfasından üretilen token (yalnızca bu proje; Project, Database, Application services için okuma/yazma). Token koda yazılmaz.
+- Veritabanı şeması `supabase/migrations/` altında, sırayla uygulanır:
+  `SUPABASE_REF=<ref> SUPABASE_ACCESS_TOKEN=<token> python3 scripts/sql.py supabase/migrations/<dosya>.sql`
+  - `..._temel.sql`: üyeler, davetler, projeler, tahtalar, görseller, notlar, görevler, ayarlar; RLS kuralları
+  - `..._storage.sql`: özel `board-files` Storage alanı (yalnızca üyeler)
+  - `..._tahta_islemleri.sql`: tahta kopyalama
+  - `..._kaydetme.sql`: kaydetme + çakışma uyarısı
+  - `..._yonetici_daveti.sql`: yalnızca davetliler girebilir; yönetici de davetle eklenir
+- **İlk yönetici:** `insert into public.invites (email, role) values ('<eposta>', 'admin');` — sonra bu e-postayla giriş yapılır.
+- Auth ayarları (Management API `PATCH /v1/projects/<ref>/config/auth`):
+  `site_url = https://ekip-tahtasi.vercel.app`, `uri_allow_list = https://ekip-tahtasi.vercel.app/**, http://localhost:5173/**, http://localhost:4173/**`, `mailer_otp_length = 6`.
+- E-posta şablonu (kod + bağlantı): `supabase/email-giris-sablonu.html`. Ücretsiz planda şablon değiştirmek ve
+  ekip dışına e-posta göndermek için **özel SMTP gerekir** (bkz. aşağıdaki SMTP bölümü).
+- Ön yüz ortam değişkenleri (`.env`, git'e girmez; örnek `.env.example`):
+  `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API Keys → publishable; herkese açık anahtardır).

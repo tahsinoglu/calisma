@@ -1,0 +1,54 @@
+import { createClient } from "@supabase/supabase-js";
+
+const url = import.meta.env.VITE_SUPABASE_URL as string;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+
+if (!url || !key) {
+  throw new Error(
+    "VITE_SUPABASE_URL ve VITE_SUPABASE_PUBLISHABLE_KEY tanımlı değil (.env dosyasına bakın).",
+  );
+}
+
+export const supabase = createClient(url, key, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    // implicit: e-postadaki bağlantı, isteğin yapıldığı tarayıcıdan farklı bir tarayıcıda da çalışır
+    flowType: "implicit",
+  },
+});
+
+export type Role = "admin" | "member";
+
+export interface Member {
+  user_id: string;
+  email: string;
+  display_name: string;
+  role: Role;
+  created_at: string;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  position: number;
+  archived_at: string | null;
+}
+
+export interface Board {
+  id: string;
+  project_id: string;
+  name: string;
+  position: number;
+  archived_at: string | null;
+  updated_at: string;
+}
+
+/** Supabase hatasını kullanıcıya gösterilebilir metne çevirir. */
+export function errorText(err: unknown): string {
+  if (!err) return "Bilinmeyen hata";
+  if (typeof err === "string") return err;
+  const e = err as { message?: string };
+  return e.message || "Bilinmeyen hata";
+}

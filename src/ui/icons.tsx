@@ -1,0 +1,126 @@
+// Excalidraw'ın kendi ikon seti (Tabler tabanlı, aynı çizgi kalınlığı) + aynı dilde birkaç ek ikon.
+import { createIcon } from "@excalidraw/excalidraw/components/icons";
+
+export {
+  DotsHorizontalIcon,
+  PlusIcon,
+  TrashIcon,
+  DuplicateIcon,
+  searchIcon,
+  settingsIcon,
+  CloseIcon,
+  chevronDownIcon,
+  chevronLeftIcon,
+  sidebarRightIcon,
+  checkIcon,
+  pencilIcon,
+  usersIcon,
+  ExportIcon,
+  copyIcon,
+  LinkIcon,
+  messageCircleIcon,
+  historyIcon,
+  HamburgerMenuIcon,
+  ArrowRightIcon,
+  alertTriangleIcon,
+} from "@excalidraw/excalidraw/components/icons";
+
+const tabler = {
+  width: 24,
+  height: 24,
+  fill: "none",
+  strokeWidth: 1.5,
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+const g = (paths: string[]) => (
+  <g>
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+    {paths.map((d) => (
+      <path key={d} d={d} />
+    ))}
+  </g>
+);
+
+// tabler: folder
+export const folderIcon = createIcon(
+  g(["M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"]),
+  tabler,
+);
+// tabler: folder-plus
+export const folderPlusIcon = createIcon(
+  g([
+    "M12 19h-7a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v3.5",
+    "M16 19h6",
+    "M19 16v6",
+  ]),
+  tabler,
+);
+// tabler: chalkboard (tahta)
+export const boardIcon = createIcon(
+  g([
+    "M8 19h-3a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v11a1 1 0 0 1 -1 1",
+    "M11 16m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z",
+  ]),
+  tabler,
+);
+// tabler: archive
+export const archiveIcon = createIcon(
+  g([
+    "M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z",
+    "M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10",
+    "M10 12l4 0",
+  ]),
+  tabler,
+);
+// tabler: archive-off -> geri al
+export const unarchiveIcon = createIcon(
+  g(["M9 14l-4 -4l4 -4", "M5 10h11a4 4 0 1 1 0 8h-1"]),
+  tabler,
+);
+// tabler: folder-symlink (taşı)
+export const moveIcon = createIcon(
+  g([
+    "M3 21v-4a3 3 0 0 1 3 -3h5",
+    "M9 17l3 -3l-3 -3",
+    "M14 3v4a1 1 0 0 0 1 1h4",
+    "M5 11v-6a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-9.5",
+  ]),
+  tabler,
+);
+// tabler: layout-sidebar
+export const sidebarLeftIcon = createIcon(
+  g(["M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z", "M9 4l0 16"]),
+  tabler,
+);
+// tabler: logout
+export const logoutIcon = createIcon(
+  g([
+    "M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2",
+    "M9 12h12l-3 -3",
+    "M18 15l3 -3",
+  ]),
+  tabler,
+);
+// tabler: mail
+export const mailIcon = createIcon(
+  g(["M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z", "M3 7l9 6l9 -6"]),
+  tabler,
+);
+// tabler: checkbox (görevler)
+export const tasksIcon = createIcon(
+  g(["M9 11l3 3l8 -8", "M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"]),
+  tabler,
+);
+// tabler: notes
+export const notesIcon = createIcon(
+  g([
+    "M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z",
+    "M9 7l6 0",
+    "M9 11l6 0",
+    "M9 15l4 0",
+  ]),
+  tabler,
+);
