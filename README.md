@@ -26,3 +26,10 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
 - `git remote add upstream https://github.com/excalidraw/excalidraw.git`
 - Paketler pnpm workspace üyesi (`pnpm-workspace.yaml`); Vite, `excalidraw-source` koşuluyla doğrudan TypeScript kaynağını derler.
 - Yazı tipleri derlemeye dahil edilir ve kendi alan adımızdan sunulur (`window.EXCALIDRAW_ASSET_PATH = "/"`).
+
+### 2. Yayın (Vercel)
+- Vercel projesi: `ekip-tahtasi` (bağlantı bilgisi `.vercel/project.json`; gizli bilgi içermez).
+- Adres: https://ekip-tahtasi.vercel.app
+- Yayınlamak için: `VERCEL_TOKEN=<token> pnpm yayinla` (derler, `dist/` klasörünü üretime yükler).
+- Tek sayfa uygulama yönlendirmesi ve önbellek başlıkları: `public/vercel.json`.
+- Projenin Settings → Deployment Protection → "Vercel Authentication" ayarı **kapalı** olmalı, yoksa ekip üyeleri Vercel girişi ister.
