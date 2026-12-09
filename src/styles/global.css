@@ -1489,3 +1489,30 @@ button.et-chip:hover {
 .excalidraw .et-sidebar-panel .sidebar-triggers .sidebar-tab-trigger {
   flex: none;
 }
+
+/* ───────────── Claude için dışa aktar ───────────── */
+.et-top-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: auto;
+}
+.excalidraw .et-export-trigger .sidebar-trigger {
+  padding: 0 12px;
+}
+.excalidraw .et-export-trigger__label {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1;
+}
+.excalidraw .et-export-trigger:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 600px) {
+  .excalidraw .et-export-trigger__label {
+    display: none;
+  }
+  .excalidraw .et-export-trigger .sidebar-trigger {
+    padding: 0 10px;
+  }
+}

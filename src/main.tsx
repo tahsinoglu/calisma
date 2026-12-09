@@ -8,3 +8,12 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <App />
   </React.StrictMode>,
 );
+
+// Ana ekrana eklenebilir uygulama (PWA) için service worker — yalnızca yayında
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* desteklenmiyorsa uygulama yine çalışır */
+    });
+  });
+}

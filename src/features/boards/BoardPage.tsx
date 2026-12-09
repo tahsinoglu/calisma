@@ -1,4 +1,11 @@
-import { CaptureUpdateAction, Excalidraw, MainMenu, Sidebar, restoreElements } from "@excalidraw/excalidraw";
+import {
+  CaptureUpdateAction,
+  Excalidraw,
+  MainMenu,
+  Sidebar,
+  restoreElements,
+  useHandleLibrary,
+} from "@excalidraw/excalidraw";
 import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -17,6 +24,7 @@ import { notesIcon, tasksIcon } from "../../ui/icons";
 import { NotesPanel } from "../notes/NotesPanel";
 import { BoardTasksPanel } from "../tasks/BoardTasksPanel";
 import { useNotes, useTasks } from "../../lib/notesTasks";
+import { ExportButton } from "../export/ExportButton";
 import { BoardContext, describe, pickSelected, type BoardCtx } from "./boardContext";
 
 const PANEL = "ekip";
@@ -73,6 +81,21 @@ function BoardMessage({ text, action }: { text: string; action?: () => void }) {
 
 const viewportKey = (id: string) => `et.viewport.${id}`;
 
+/** Excalidraw şekil kütüphanesi bu cihazda saklanır (tüm tahtalarda ortak) */
+const LIBRARY_KEY = "et.library";
+const libraryAdapter = {
+  async load() {
+    try {
+      return JSON.parse(localStorage.getItem(LIBRARY_KEY) || "null");
+    } catch {
+      return null;
+    }
+  },
+  async save(data: { libraryItems: unknown }) {
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify(data));
+  },
+};
+
 function BoardEditor({ board }: { board: LoadedBoard }) {
   const theme = useSystemTheme();
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
@@ -88,6 +111,8 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
       document.title = "Ekip Tahtası";
     };
   }, [boardName]);
+
+  useHandleLibrary({ excalidrawAPI: api, adapter: libraryAdapter as never });
 
   // ── Görseller: Storage'dan yükle, kaydederken eksikleri yükle ──
   const knownFiles = useRef<Set<string>>(new Set()); // Storage'da kaydı olanlar
@@ -262,6 +287,8 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           },
         }}
         renderTopRightUI={() => (
+          <div className="et-top-right">
+          <ExportButton boardName={boardName} projectName={project?.name ?? null} />
           <Sidebar.Trigger
             name={PANEL}
             tab="notlar"
@@ -273,6 +300,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
               <span className="et-panel-trigger__count">{noteCount + openTaskCount}</span>
             ) : null}
           </Sidebar.Trigger>
+          </div>
         )}
         renderTopLeftUI={() => (
           <div className="et-board-title">

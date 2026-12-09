@@ -69,3 +69,25 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
 | Excalidraw'ın tüm kısayolları | Aynen çalışır (T metin, Space+sürükle, ⌘Z ...) |
 
 Not/görev formlarında yazarken tuşlar Excalidraw'a iletilmez (ör. "r" yazınca dikdörtgen aracı seçilmez).
+
+### 6. Claude için dışa aktar
+Tahtanın sağ üstündeki **Claude için** düğmesi:
+- **Zip olarak indir** → `<tahta>-claude.zip`:
+  - `tahta.png` — tahtanın tamamı (en uzun kenar ~4000 px, en fazla 2x).
+  - `cerceveler/cerceve-01-<ad>.png` — her çerçeve ayrı.
+  - `gorseller/gorsel-01.png` … — yapıştırılan görsellerin orijinalleri (tahtadaki okuma sırasıyla).
+  - `notlar.md` — her görsel için: altındaki not kutusu (görselle aynı gruptaki yazı), panelde o görsele
+    bağlı notlar ve görevler; sonra çerçeveler, diğer öğelere bağlı notlar, genel notlar, görevler ve
+    tuvaldeki diğer yazılar.
+- **Markdown'ı panoya kopyala** → aynı `notlar.md` metni (dosya adları olmadan).
+
+Zip, tarayıcıda `fflate` ile oluşturulur; sunucuya bir şey gönderilmez.
+
+### 7. Ana ekrana eklenebilir uygulama (PWA)
+- `public/manifest.webmanifest`, `public/icons/` (ikonun kaynağı `icon.svg` / `maskable.svg`),
+  `index.html` içindeki Apple meta etiketleri.
+- `public/sw.js`: uygulama kabuğunu ve JS/CSS/yazı tiplerini önbelleğe alır; sayfa açılışlarında önce ağa gider.
+  Supabase isteklerine dokunmaz. Yalnızca yayın derlemesinde kaydedilir.
+- iPhone/iPad: Safari → Paylaş → **Ana Ekrana Ekle**. Ana ekrandan açılan uygulamada e-postadaki bağlantı
+  Safari'de açılacağı için girişte **6 haneli kodu** kullanın.
+- Excalidraw şekil kütüphanesi ("Kütüphanelere göz at") bu cihazın tarayıcısında saklanır.
