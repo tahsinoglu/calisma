@@ -51,6 +51,8 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
   - `..._acik_kayit.sql`: **açık kayıt ve çoklu ekip** (aşağıya bakın). Eski `members`/`invites` tabloları
     `profiles`, `workspaces`, `workspace_members`, `workspace_invites` tablolarına taşındı; eski ekip "Ekibimiz" adını aldı.
   - `..._ekip_hesap_silme.sql`: hesap silinince boş kalan ekip silinir, yöneticisiz kalan ekipte en eski üye yönetici olur
+  - `..._bildirim_dongusu.sql`: hata düzeltmesi — kuyruk tetikleyicisi boş insert'lerde de push-tick'i çağırıp sonsuz
+    döngü yaratıyordu (veritabanını yavaşlattı). Artık yalnızca gerçekten yeni bildirim eklenince tetiklenir.
 - **Kayıt:** ayrı bir kurulum gerekmez. Giriş ekranına e-posta yazan herkes kod alır; hesabı yoksa açılır.
 - Auth ayarları (Management API `PATCH /v1/projects/<ref>/config/auth`):
   `site_url = https://musved.vercel.app`, `uri_allow_list = https://musved.vercel.app/**, https://ekip-tahtasi.vercel.app/**, http://localhost:5173/**, http://localhost:4173/**`, `mailer_otp_length = 6`,
