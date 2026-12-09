@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Logo } from "../../ui/Logo";
 import { useState } from "react";
 import { errorText, supabase } from "../../lib/supabase";
@@ -51,7 +52,9 @@ export function LoginPage() {
     <div className="et-auth">
       <div className="et-auth__card">
         <h1 className="et-auth__title">
-          <Logo className="et-auth__wordmark" />
+          <Link to="/" className="et-auth__home" aria-label="Ana sayfa">
+            <Logo className="et-auth__wordmark" />
+          </Link>
         </h1>
         {step === "email" ? (
           <form onSubmit={sendCode}>
@@ -108,6 +111,9 @@ export function LoginPage() {
             </button>
           </form>
         )}
+        <Link to="/" className="et-auth__back">
+          ← Ana sayfaya dön
+        </Link>
       </div>
     </div>
   );

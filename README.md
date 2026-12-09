@@ -53,6 +53,7 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
   - `..._ekip_hesap_silme.sql`: hesap silinince boş kalan ekip silinir, yöneticisiz kalan ekipte en eski üye yönetici olur
   - `..._bildirim_dongusu.sql`: hata düzeltmesi — kuyruk tetikleyicisi boş insert'lerde de push-tick'i çağırıp sonsuz
     döngü yaratıyordu (veritabanını yavaşlattı). Artık yalnızca gerçekten yeni bildirim eklenince tetiklenir.
+  - `..._canli_cizim.sql`: canlı çizim kanalları için Realtime yetkisi (`board:<tahta-id>` kanalına yalnızca o tahtanın ekibi)
 - **Kayıt:** ayrı bir kurulum gerekmez. Giriş ekranına e-posta yazan herkes kod alır; hesabı yoksa açılır.
 - Auth ayarları (Management API `PATCH /v1/projects/<ref>/config/auth`):
   `site_url = https://musved.vercel.app`, `uri_allow_list = https://musved.vercel.app/**, https://ekip-tahtasi.vercel.app/**, http://localhost:5173/**, http://localhost:4173/**`, `mailer_otp_length = 6`,
@@ -148,3 +149,23 @@ Kurulum (bir kez yapıldı):
 
 Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı). iPhone/iPad'de önce Safari → Paylaş →
 **Ana Ekrana Ekle** gerekir (iOS 16.4+); Ayarlar sayfası bunu adım adım gösterir. Bildirime dokununca ilgili görev açılır.
+
+### 10. Birlikte anlık çizim (Aşama 3)
+- Supabase Realtime, özel kanal `board:<tahta-id>` (`src/features/boards/useCollab.ts`). Yetki: `realtime.messages`
+  üzerindeki RLS kuralları + `can_use_board_channel()` (migration `..._canli_cizim.sql`).
+- Mesajlar: `elements` (değişen öğeler, silinenler dahil; 60 ms'de bir toplanır, 180 KB'lık parçalara bölünür),
+  `pointer` (imleç + seçim, 50 ms), `saved` (biri kaydetti → sürüm numarası ve yeni görseller), `hello` (yeni gelen;
+  içerideki anahtarı en küçük kişi tüm sahneyi yollar). Kimlerin tahtada olduğu Presence ile izlenir.
+- Birleştirme Excalidraw'ın `reconcileElements`'i ile yapılır (sürümü yüksek olan kazanır). Uzaktan gelenler
+  `CaptureUpdateAction.NEVER` ile uygulanır, yani kişinin geri al geçmişine girmez.
+- Kaydetme: değişikliği yapan kişi kaydeder; uzaktan gelen değişiklik "kaydedilmiş" sayılır. Tahtada başkası varken
+  20 saniyelik veritabanı yoklaması ve "başkası değiştirdi" uyarısı kapalıdır.
+- Yapıştırılan görsel hemen Storage'a yüklenir; `saved` mesajıyla diğerleri indirir.
+- Test/hata ayıklama: tarayıcıda `localStorage.setItem("et.debug", "1")` → Excalidraw API'si `window.__api`.
+
+### 11. Tanıtım sayfası ve diğer
+- Giriş yapmamış ziyaretçi `/` adresinde tanıtım sayfasını (`src/features/landing/`) görür; giriş `/giris`.
+  Başka bir adres (ör. tahta bağlantısı) doğrudan giriş ekranını açar.
+- Seçim kutusu varsayılan olarak "değince" seçer (`boxSelectionMode: "overlap"`); Menü → Tercihler'den
+  değiştirilebilir, cihazda hatırlanır (`et.boxSelectionMode`).
+- Excalidraw Türkçe dil dosyasındaki eksik çeviriler tamamlandı (bkz. `EXCALIDRAW_DEGISIKLIKLER.md`, 6).

@@ -25,6 +25,7 @@ grep -rn "MUSVED" excalidraw/
 | 3 | `packages/excalidraw/components/App.tsx` (`insertImages`) | Görseller yerleştirilip `actionFinalize` çalıştıktan sonra `this.props.onImagesInserted?.(positioned)` çağrılıyor. | 2 numaralı prop'un tetiklendiği yer. Yapıştırma, sürükle-bırak ve görsel aracı aynı fonksiyondan geçer. |
 | 4 | `packages/excalidraw/types.ts` (`ExcalidrawImperativeAPI`) + `components/App.tsx` (`createExcalidrawAPI`) | API'ye `startTextEditing(opts)` eklendi (iç `this.text.startTextEditing`'i çağırır). | Oluşturduğumuz not kutusunu imleç içinde, yazmaya hazır açmak için. Dışa açık API'de metin düzenlemeyi başlatan bir yol yok. |
 | 5 | `packages/element/src/stickyNote.ts` (`MONTHS`) | Not kağıdının altındaki oluşturma tarihi Türkçe ay kısaltmalarıyla yazılıyor ("9 Dec" yerine "9 Ara"). | Paket dil ayarı almıyor, ay adları sabit İngilizce; arayüz Türkçe. |
+| 6 | `packages/excalidraw/locales/tr-TR.json` | Türkçe dosyada eksik/boş kalan 89 metin çevrildi (not kağıdı, yazı tipi listesi, renk seçici, dosya bırakma, Mermaid, seçim kutusu tercihi vb.). JSON'a yorum yazılamadığı için `MUSVED` işareti yok. | Arayüzde İngilizce kalan yazılar Türkçe olsun. Güncellemede: yeni sürümün `tr-TR.json`'u bizimkinden eksikse anahtarlar korunmalı (eksikleri bulmak için `en.json` ile karşılaştırın). |
 
 ## Güncelleme nasıl yapılır (gerekirse)
 

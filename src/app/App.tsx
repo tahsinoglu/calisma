@@ -11,6 +11,7 @@ import { Toaster } from "../ui/toast";
 import { HomePage } from "./HomePage";
 import { Layout } from "./Layout";
 import { Splash } from "./Splash";
+import { LandingPage } from "../features/landing/LandingPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,13 +38,25 @@ function Gate() {
   // Profil ve ekip listesi aynı anda istenir (açılışı hızlandırır)
   const workspaces = useMyWorkspaces(session?.user.id);
   if (loading || (session && workspaces.isLoading)) return <Splash />;
-  if (!session || !profile) return <LoginPage />;
+  if (!session) return <PublicRoutes />;
+  if (!profile) return <LoginPage />;
   const list = workspaces.data ?? [];
   if (!list.length) return <NoWorkspacePage onCreated={() => workspaces.refetch()} />;
   return (
     <WorkspaceProvider list={list} refresh={workspaces.refetch}>
       <AppRoutes />
     </WorkspaceProvider>
+  );
+}
+
+/** Giriş yapmamış ziyaretçi: "/" tanıtım sayfası, "/giris" giriş; diğer adresler (ör. paylaşılan
+ *  tahta bağlantısı) doğrudan giriş ekranını açar, girişten sonra aynı adrese devam edilir. */
+function PublicRoutes() {
+  return (
+    <Routes>
+      <Route index element={<LandingPage />} />
+      <Route path="*" element={<LoginPage />} />
+    </Routes>
   );
 }
 
@@ -55,6 +68,7 @@ function AppRoutes() {
         <Route path="t/:boardId" element={<BoardPage />} />
         <Route path="gorevler" element={<TasksPage />} />
         <Route path="ayarlar" element={<SettingsPage />} />
+        <Route path="giris" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

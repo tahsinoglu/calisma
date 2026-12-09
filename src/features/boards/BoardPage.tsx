@@ -15,7 +15,8 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { SidebarToggle } from "../../app/SidebarToggle";
 import { lastBoardInWsKey } from "../../app/HomePage";
-import { useWorkspace } from "../../lib/workspace";
+import { useMember, useWorkspace } from "../../lib/workspace";
+import { useCollab } from "./useCollab";
 import { useSystemTheme } from "../../lib/useSystemTheme";
 import { errorText } from "../../lib/supabase";
 import { useBoards, useProjects } from "../../lib/queries";
@@ -35,6 +36,8 @@ import { BoardContext, describe, pickSelected, type BoardCtx } from "./boardCont
 
 const PANEL = "ekip";
 type PanelTab = "notlar" | "gorevler";
+
+const BOX_MODE_KEY = "et.boxSelectionMode";
 
 /** Tahta sayfası: /t/:boardId */
 export function BoardPage() {
@@ -144,6 +147,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
       const wanted = referencedFileIds(target.getSceneElementsIncludingDeleted());
       for (const id of Object.keys(target.getFiles())) loadedFiles.current.add(id);
       const need = [...wanted].filter((id) => !loadedFiles.current.has(id));
+      if (!need.length) return;
       try {
         const { files, known } = await loadBoardFiles(board.id, new Set(need));
         known.forEach((id) => knownFiles.current.add(id));
@@ -190,13 +194,36 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     [api, autoNote, loadMissingFiles],
   );
 
+  // Canlı çizim ile kaydetme birbirini çağırıyor; döngüsel bağımlılık için ref
+  const collabRef = useRef<ReturnType<typeof useCollab> | null>(null);
   const sync = useBoardSync({
     boardId: board.id,
     api,
     initialVersion: board.version,
     onRemoteScene,
     beforeSave,
+    onSaved: (version) => collabRef.current?.announceSaved(version),
+    isCollaborating: () => (collabRef.current?.peerCountRef.current ?? 0) > 0,
   });
+
+  // ── Canlı çizim (Aşama 3) ──
+  const me = useMember();
+  const collab = useCollab({
+    boardId: board.id,
+    api,
+    me: { userId: me.user_id, name: me.display_name || me.email },
+    beforeApplyRemote: sync.acceptRemoteVersion,
+    onPeerSaved: (version) => {
+      sync.setKnownVersion(version);
+      // Kaydedenin yüklediği yeni görseller artık indirilebilir
+      if (api) loadMissingFiles(api);
+    },
+  });
+  collabRef.current = collab;
+  // Hata ayıklama / test: localStorage "et.debug" = "1" ise API pencereye açılır
+  useEffect(() => {
+    if (api && localStorage.getItem("et.debug") === "1") (window as unknown as { __api: unknown }).__api = api;
+  }, [api]);
 
   // ── Seçili öğe (not/görev bağlamak için) ──
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
@@ -321,7 +348,13 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     return {
       elements: board.scene.elements ?? [],
       // yazılar ilk açılışta küçük (S) boyutta başlasın
-      appState: { currentItemFontSize: 16, ...board.scene.appState, ...view },
+      appState: {
+        currentItemFontSize: 16,
+        // Seçim kutusu öğeye değmesi yeterli (Tercihler menüsünden değiştirilebilir, cihazda hatırlanır)
+        boxSelectionMode: (localStorage.getItem(BOX_MODE_KEY) === "contain" ? "contain" : "overlap") as AppState["boxSelectionMode"],
+        ...board.scene.appState,
+        ...view,
+      },
       scrollToContent: !view.scrollX && (board.scene.elements?.length ?? 0) > 0,
     };
   }, [board]);
@@ -347,8 +380,13 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         aiEnabled={false}
         initialData={initialData}
         onInitialize={setApi}
+        isCollaborating={collab.peerCount > 0}
+        onPointerUpdate={collab.onPointerUpdate}
         onChange={(elements, appState, files) => {
           sync.onChange(elements, appState, files);
+          collab.onChange();
+          if (localStorage.getItem(BOX_MODE_KEY) !== appState.boxSelectionMode)
+            localStorage.setItem(BOX_MODE_KEY, appState.boxSelectionMode);
           autoNote?.onChange(appState);
           trackSelection(appState, elements);
           trackNoteChip(appState, elements);
@@ -357,6 +395,8 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         onImagesInserted={(images) => {
           softenImageCorners(images);
           if (autoNoteEnabled) autoNote?.onImagesInserted(images);
+          // Görsel diğer kişilerde de çabuk görünsün: Storage'a hemen yükle
+          window.setTimeout(() => sync.save(), 400);
         }}
         UIOptions={{
           // Sağ panel, tuval bu genişliği geçince sabitlenir (sol kenar çubuğuyla iPad yatayda da)

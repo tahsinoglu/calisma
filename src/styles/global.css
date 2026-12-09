@@ -1814,3 +1814,18 @@ button.et-chip:hover {
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
 }
+.et-auth__home {
+  color: inherit;
+  text-decoration: none;
+}
+.et-auth__back {
+  display: block;
+  margin-top: 18px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.et-auth__back:hover {
+  color: var(--text);
+}

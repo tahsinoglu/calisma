@@ -62,6 +62,8 @@ export function useBoardSync({
   initialVersion,
   onRemoteScene,
   beforeSave,
+  onSaved,
+  isCollaborating,
 }: {
   boardId: string;
   api: ExcalidrawImperativeAPI | null;
@@ -70,6 +72,10 @@ export function useBoardSync({
   onRemoteScene: (board: LoadedBoard) => void;
   /** Kaydetmeden önce yapılacak iş (ör. görselleri Storage'a yüklemek). */
   beforeSave?: (elements: readonly OrderedExcalidrawElement[], files: BinaryFiles) => Promise<void>;
+  /** Kayıt başarılı olunca (yeni sürüm numarasıyla); canlı çizimde diğerlerine duyurmak için */
+  onSaved?: (version: number) => void;
+  /** Tahtada şu an başka biri var mı (canlı bağlantı)? */
+  isCollaborating?: () => boolean;
 }) {
   const [status, setStatus] = useState<SaveStatus>("idle");
   const versionRef = useRef(initialVersion);
@@ -81,6 +87,10 @@ export function useBoardSync({
   onRemoteRef.current = onRemoteScene;
   const beforeSaveRef = useRef(beforeSave);
   beforeSaveRef.current = beforeSave;
+  const onSavedRef = useRef(onSaved);
+  onSavedRef.current = onSaved;
+  const collabRef = useRef(isCollaborating);
+  collabRef.current = isCollaborating;
   // Son görülen sahne: Excalidraw kapanmış olsa bile (tahta değişirken) kaydedebilmek için
   const latest = useRef<{
     elements: readonly OrderedExcalidrawElement[];
@@ -117,7 +127,9 @@ export function useBoardSync({
         if (error) throw error;
         const res = data as { version: number; conflict: boolean; other_name?: string; other_at?: string };
         versionRef.current = res.version;
-        if (res.conflict) {
+        onSavedRef.current?.(res.version);
+        // Canlı çizimde değişiklikler zaten anında birleşiyor; uyarı gereksiz
+        if (res.conflict && !collabRef.current?.()) {
           const when = res.other_at
             ? new Date(res.other_at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
             : "";
@@ -168,12 +180,26 @@ export function useBoardSync({
     setStatus("saved");
   }, []);
 
+  /**
+   * Canlı çizim: başkasından gelen değişiklik uygulanmak üzere. Bizim kaydedilmemiş
+   * değişikliğimiz yoksa bunu "kaydedilmiş" sayarız (kaydı değişikliği yapan kişi yapar).
+   */
+  const acceptRemoteVersion = useCallback((sceneVersion: number) => {
+    if (!dirty.current && !saving.current) lastSavedSceneVersion.current = sceneVersion;
+  }, []);
+
+  /** Canlı çizim: başka biri kaydetti; bir sonraki kaydımız bu sürümün üzerine yapılır */
+  const setKnownVersion = useCallback((version: number) => {
+    if (version > versionRef.current) versionRef.current = version;
+  }, []);
+
   // Başkasının değişikliklerini al: sekmeye dönünce ve belirli aralıklarla
+  // (canlı bağlantıda başkaları varken gerek yok, değişiklikler zaten anında geliyor)
   useEffect(() => {
     if (!api) return;
     let stopped = false;
     const check = async () => {
-      if (document.hidden || dirty.current || saving.current) return;
+      if (document.hidden || dirty.current || saving.current || collabRef.current?.()) return;
       const { data } = await supabase.from("boards").select("version").eq("id", boardId).maybeSingle();
       if (stopped || !data || data.version <= versionRef.current) return;
       if (dirty.current || saving.current) return;
@@ -215,5 +241,5 @@ export function useBoardSync({
     };
   }, [save]);
 
-  return { status, onChange, save, markClean };
+  return { status, onChange, save, markClean, acceptRemoteVersion, setKnownVersion };
 }
