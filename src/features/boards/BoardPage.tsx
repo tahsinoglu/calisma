@@ -9,6 +9,10 @@ import { useSystemTheme } from "../../lib/useSystemTheme";
 import { errorText } from "../../lib/supabase";
 import { useBoards, useProjects } from "../../lib/queries";
 import { loadBoard, useBoardSync, type LoadedBoard, type SaveStatus } from "./useBoardSync";
+import { loadBoardFiles, referencedFileIds, uploadMissingFiles } from "./files";
+import { AutoNoteController } from "./autoNote";
+import { useUserSettings } from "../../lib/settings";
+import { toast } from "../../ui/toast";
 
 /** Tahta sayfası: /t/:boardId */
 export function BoardPage() {
@@ -77,15 +81,58 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     };
   }, [boardName]);
 
+  // ── Görseller: Storage'dan yükle, kaydederken eksikleri yükle ──
+  const knownFiles = useRef<Set<string>>(new Set()); // Storage'da kaydı olanlar
+  const loadedFiles = useRef<Set<string>>(new Set()); // Excalidraw'a verilmiş olanlar
+  const loadMissingFiles = useCallback(
+    async (target: ExcalidrawImperativeAPI) => {
+      const wanted = referencedFileIds(target.getSceneElementsIncludingDeleted());
+      for (const id of Object.keys(target.getFiles())) loadedFiles.current.add(id);
+      const need = [...wanted].filter((id) => !loadedFiles.current.has(id));
+      try {
+        const { files, known } = await loadBoardFiles(board.id, new Set(need));
+        known.forEach((id) => knownFiles.current.add(id));
+        if (files.length && !target.isDestroyed) {
+          target.addFiles(files);
+          files.forEach((f) => loadedFiles.current.add(f.id));
+        }
+      } catch (err) {
+        toast("Görseller yüklenemedi: " + errorText(err), "error");
+      }
+    },
+    [board.id],
+  );
+  useEffect(() => {
+    if (api) loadMissingFiles(api);
+  }, [api, loadMissingFiles]);
+
+  const beforeSave = useCallback(
+    (elements: Parameters<typeof uploadMissingFiles>[1], files: Parameters<typeof uploadMissingFiles>[2]) =>
+      uploadMissingFiles(board.id, elements, files, knownFiles.current),
+    [board.id],
+  );
+
+  // ── Otomatik not kutusu ──
+  const settings = useUserSettings();
+  const autoNoteEnabled = settings.data?.auto_note ?? true;
+  const autoNote = useMemo(() => (api ? new AutoNoteController(api) : null), [api]);
+  useEffect(() => {
+    if (!autoNote) return;
+    window.addEventListener("keydown", autoNote.onKeyDown, true);
+    return () => window.removeEventListener("keydown", autoNote.onKeyDown, true);
+  }, [autoNote]);
+
   const onRemoteScene = useCallback(
     (remote: LoadedBoard) => {
       if (!api) return;
+      autoNote?.cancel();
       const elements = restoreElements(remote.scene.elements, null);
       api.updateScene({ elements, captureUpdate: CaptureUpdateAction.NEVER });
       sync.markClean(api.getSceneElementsIncludingDeleted(), remote.version);
+      loadMissingFiles(api);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [api],
+    [api, autoNote, loadMissingFiles],
   );
 
   const sync = useBoardSync({
@@ -93,6 +140,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     api,
     initialVersion: board.version,
     onRemoteScene,
+    beforeSave,
   });
 
   // Kişisel görünüm (kaydırma/yakınlaştırma) bu cihazda tahta başına saklanır
@@ -128,10 +176,14 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         theme={theme}
         aiEnabled={false}
         initialData={initialData}
-        onExcalidrawAPI={setApi}
+        onInitialize={setApi}
         onChange={(elements, appState, files) => {
           sync.onChange(elements, appState, files);
+          autoNote?.onChange(appState);
           rememberViewport(appState);
+        }}
+        onImagesInserted={(images) => {
+          if (autoNoteEnabled) autoNote?.onImagesInserted(images);
         }}
         UIOptions={{
           canvasActions: {

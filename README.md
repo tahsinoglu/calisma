@@ -51,3 +51,11 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
   ekip dışına e-posta göndermek için **özel SMTP gerekir** (bkz. aşağıdaki SMTP bölümü).
 - Ön yüz ortam değişkenleri (`.env`, git'e girmez; örnek `.env.example`):
   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API Keys → publishable; herkese açık anahtardır).
+
+### 4. Görseller (Storage)
+- Yapıştırılan görseller sahne JSON'una gömülmez. Kaydetme sırasında `board-files` Storage alanına
+  `<dosya-kimliği>.<uzantı>` adıyla yüklenir, `board_files` tablosuna tahta ↔ dosya kaydı düşülür.
+- Dosya kimliği içeriğin SHA-1 özetidir: aynı görsel bir kez yüklenir, kopyalanan tahtalar aynı dosyayı paylaşır.
+- Tarayıcı, indirilen görselleri `Cache Storage`'da (`et-board-files-v1`) saklar.
+- Tahta silinince Storage'daki dosyalar silinmez (başka tahta da kullanıyor olabilir). Ücretsiz plan 1 GB'tır;
+  gerekirse ileride kullanılmayan dosyaları temizleyen bir iş eklenebilir.

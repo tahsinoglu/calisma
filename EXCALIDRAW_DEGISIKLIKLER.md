@@ -20,6 +20,9 @@ grep -rn "EKIP-TAHTASI" excalidraw/
 | # | Dosya | Ne değişti | Neden |
 |---|---|---|---|
 | 1 | `packages/excalidraw/fonts/ExcalidrawFontFace.ts` (`createUrls`) | Yazı tiplerinin `esm.sh` CDN'inden indirilmesi yedeği kaldırıldı; varlık yolu yoksa kendi alan adımız kullanılıyor. | Uygulama yalnızca kendi sunucumuz ve Supabase ile konuşmalı. |
+| 2 | `packages/excalidraw/types.ts` (`ExcalidrawProps`) + `packages/excalidraw/index.tsx` | Yeni prop: `onImagesInserted(imageElements)`. `index.tsx` bu prop'u `App`'e iletir; `types.ts`'e `ExcalidrawImageElement` tipi import edildi. | Yapıştırılan görsellerin altına otomatik not kutusu açmak için görsellerin tuvale yerleştiği anı bilmemiz gerekiyor; dışa açık API'de böyle bir olay yok. |
+| 3 | `packages/excalidraw/components/App.tsx` (`insertImages`) | Görseller yerleştirilip `actionFinalize` çalıştıktan sonra `this.props.onImagesInserted?.(positioned)` çağrılıyor. | 2 numaralı prop'un tetiklendiği yer. Yapıştırma, sürükle-bırak ve görsel aracı aynı fonksiyondan geçer. |
+| 4 | `packages/excalidraw/types.ts` (`ExcalidrawImperativeAPI`) + `components/App.tsx` (`createExcalidrawAPI`) | API'ye `startTextEditing(opts)` eklendi (iç `this.text.startTextEditing`'i çağırır). | Oluşturduğumuz not kutusunu imleç içinde, yazmaya hazır açmak için. Dışa açık API'de metin düzenlemeyi başlatan bir yol yok. |
 
 ## Güncelleme nasıl yapılır (gerekirse)
 

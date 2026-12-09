@@ -727,6 +727,8 @@ class App extends React.Component<AppProps, AppState> {
       getEditorInterface: () => this.editorInterface,
       updateFrameRendering: this.updateFrameRendering,
       toggleSidebar: this.toggleSidebar,
+      // EKIP-TAHTASI: metin düzenlemeyi dışarıdan başlatma
+      startTextEditing: (opts) => this.text.startTextEditing(opts),
       onChange: (cb) => this.onChangeEmitter.on(cb),
       onIncrement: (cb) => this.store.onStoreIncrementEmitter.on(cb),
       onPointerDown: (cb) => this.onPointerDownEmitter.on(cb),
@@ -10700,6 +10702,12 @@ class App extends React.Component<AppProps, AppState> {
     this.setState({}, () => {
       // actionFinalize after all state values have been updated
       this.actionManager.executeAction(actionFinalize);
+      // EKIP-TAHTASI: yerleşen görselleri dışarı bildir (otomatik not kutusu)
+      if (positioned.length) {
+        this.props.onImagesInserted?.(
+          positioned as NonDeleted<ExcalidrawImageElement>[],
+        );
+      }
     });
   };
 

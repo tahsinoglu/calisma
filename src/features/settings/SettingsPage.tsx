@@ -5,6 +5,7 @@ import { useAuth, useMember } from "../../lib/auth";
 import { qk, useInvites, useMembers } from "../../lib/queries";
 import { errorText, supabase, type Member } from "../../lib/supabase";
 import { ConfirmDialog } from "../../ui/Dialog";
+import { useUpdateSettings, useUserSettings } from "../../lib/settings";
 import { toast } from "../../ui/toast";
 import { TrashIcon, copyIcon, mailIcon } from "../../ui/icons";
 
@@ -19,6 +20,8 @@ export function SettingsPage() {
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Member | null>(null);
   const isAdmin = me.role === "admin";
+  const settings = useUserSettings();
+  const updateSettings = useUpdateSettings();
   const appUrl = window.location.origin;
 
   const saveName = async (e: React.FormEvent) => {
@@ -97,6 +100,29 @@ export function SettingsPage() {
             </button>
           </form>
           <p className="et-muted">{me.email}</p>
+        </section>
+
+        <section className="et-card">
+          <h2 className="et-card__title">Tahta</h2>
+          <label className="et-switch-row">
+            <span className="et-list__main">
+              <span>Görselin altına otomatik not kutusu</span>
+              <span className="et-muted">
+                Ekran görüntüsü yapıştırınca altında yazmaya hazır bir metin kutusu açılır. Boş bırakılırsa silinir.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              className="et-switch"
+              checked={settings.data?.auto_note ?? true}
+              onChange={(e) =>
+                updateSettings.mutate(
+                  { auto_note: e.target.checked },
+                  { onError: (err) => toast(errorText(err), "error") },
+                )
+              }
+            />
+          </label>
         </section>
 
         <section className="et-card">
