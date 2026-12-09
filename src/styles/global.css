@@ -636,6 +636,30 @@ kbd {
 .et-splash {
   height: 100%;
   background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  animation: et-splash-in 0.3s 0.4s both;
+}
+@keyframes et-splash-in {
+  from {
+    opacity: 0;
+  }
+}
+.et-splash__logo {
+  font-size: 34px;
+}
+.et-splash__slow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 340px;
 }
 .et-auth {
   min-height: 100%;

@@ -10,6 +10,7 @@ import { TasksPage } from "../features/tasks/TasksPage";
 import { Toaster } from "../ui/toast";
 import { HomePage } from "./HomePage";
 import { Layout } from "./Layout";
+import { Splash } from "./Splash";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,8 +34,9 @@ export function App() {
 /** Giriş yapılmamışsa giriş ekranı; ekibi yoksa ekip kurma ekranı; değilse uygulama. */
 function Gate() {
   const { loading, session, profile } = useAuth();
-  const workspaces = useMyWorkspaces(profile?.user_id);
-  if (loading || (profile && workspaces.isLoading)) return <div className="et-splash" />;
+  // Profil ve ekip listesi aynı anda istenir (açılışı hızlandırır)
+  const workspaces = useMyWorkspaces(session?.user.id);
+  if (loading || (session && workspaces.isLoading)) return <Splash />;
   if (!session || !profile) return <LoginPage />;
   const list = workspaces.data ?? [];
   if (!list.length) return <NoWorkspacePage onCreated={() => workspaces.refetch()} />;
