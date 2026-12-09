@@ -1,18 +1,14 @@
-# musved · logo (C2 · Fırça yayı)
+# musved · marka
 
-Sunum: `sunum.pdf` / `sunum.png` / `sunum.html`
+- **Kılavuz:** `kilavuz/musved-logo-kilavuzu.pdf` (10 sayfa, A4 yatay)
+- **Logo dosyaları:** `logo/svg/` (ana), `logo/png/`, `logo/favicon/`
 
-| Klasör | İçerik |
-|---|---|
-| `logo/svg/` | Ana dosyalar (vektör, fonttan bağımsız). Web ve baskı için bunları kullanın. |
-| `logo/png/` | Hazır PNG'ler (şeffaf zemin, yüksek çözünürlük). |
-| `logo/favicon/` | `favicon.ico`, `favicon.svg` (küçük boy çizimi), PWA ikonları, `apple-touch-icon.png`, `maskable`. |
+Yeniden üretmek (ölçü değişikliği yalnız `uret.py`'den yapılır):
 
-Adlandırma: `yazi` = sadece yazı, `yatay` / `dikey` = ikon + yazı, `ikon` = uygulama ikonu.
-`koyu` açık zemin içindir, `acik` koyu zemin içindir, `mor` mor zemin içindir.
-`siyah` / `beyaz` tek renk sürümlerdir. `musved-yazi-animasyon.svg` yayı fırçayla çizer.
+```bash
+pip install fonttools brotli cairosvg pillow
+python3 brand/uret.py
+node brand/kilavuz/pdf.cjs
+```
 
-Renkler: mürekkep `#1B1B1F`, yay moru `#6965DB`, kâğıt `#FFFFFF`. Yazı: Outfit Bold.
-
-Yeniden üretmek: `python3 brand/uret.py <outfit-latin-700-normal.woff2> && python3 brand/sunum.py`
-(`pip install fonttools brotli cairosvg pillow`, font: `npm pack @fontsource/outfit`).
+Font: Outfit (SIL OFL 1.1), `kilavuz/fonts/` içinde.
