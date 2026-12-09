@@ -57,14 +57,15 @@ def yazi_yayi(y):
     """Yazı logosunda u'nun üstündeki yay. Birim: font birimi (x-yüksekliği = y.xh)."""
     a = -y.ust  # yükselen (d'nin tepesi)
     cx = (y.u[0] + y.u[1]) / 2 + 0.02 * a
-    return hilal(cx, -0.90 * a, 0.47 * a, 0.115 * a, 0.06 * a)
+    # Uçlar u'nun tepesinden x-yüksekliğinin %23'ü kadar yukarıda
+    return hilal(cx, -1.23 * y.xh, 0.47 * a, 0.115 * a, 0.06 * a)
 
 
 def ikon_ici(u_renk, yay_renk):
     """512'lik ikon tuvalinde U ve yay."""
     return (f'<path d="M161.5 231.5V304.7a93.8 93.8 0 0 0 187.6 0V231.5" fill="none" '
             f'stroke="{u_renk}" stroke-width="54" stroke-linecap="round"/>'
-            f'<path d="{hilal(255.3, 174.3, 162, 51, 30)}" fill="{yay_renk}"/>')
+            f'<path d="{hilal(255.3, 183.5, 162, 51, 30)}" fill="{yay_renk}"/>')
 
 
 def ikon(zemin, u_renk, yay_renk, kenar=False, rx=112):
