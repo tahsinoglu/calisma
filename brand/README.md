@@ -9,6 +9,7 @@ Yeniden üretmek (ölçü değişikliği yalnız `uret.py`'den yapılır):
 pip install fonttools brotli cairosvg pillow
 python3 brand/uret.py
 node brand/kilavuz/pdf.cjs
+python3 brand/site.py   # sitedeki logo, favicon, PWA ikonları ve iOS açılış ekranları
 ```
 
 Font: Outfit (SIL OFL 1.1), `kilavuz/fonts/` içinde.
