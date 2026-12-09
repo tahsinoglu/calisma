@@ -15,6 +15,7 @@
   --muted: #6e6e7a;
   --border: #e6e6ee;
   --primary: #6965db;
+  --logo-yay: #5b5bd5; /* marka moru (brand/) */
   --primary-hover: #5753d0;
   --primary-light: #e3e2fe;
   --on-primary: #ffffff;
@@ -52,6 +53,7 @@
     --muted: #9a9aa6;
     --border: #2e2e36;
     --primary: #a8a5ff;
+    --logo-yay: #7c7cf0; /* koyu zeminde okunurluk için açık ton */
     --primary-hover: #bbb8ff;
     --primary-light: #4f4d6f;
     --on-primary: #121212;
@@ -1548,35 +1550,16 @@ button.et-chip:hover {
   }
 }
 
-/* ───────────── Logo ───────────── */
+/* ───────────── Logo ─────────────
+   Yazı logosu src/ui/Logo.tsx içinde vektör; boyutu font-size, yazı rengi color belirler. */
 .et-logo {
-  display: inline-block;
-  font-family: var(--font-ui);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  display: block;
+  flex: none;
   color: var(--text);
   user-select: none;
 }
-.et-logo__u {
-  position: relative;
-}
-.et-logo__u::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 0.15em;
-  width: 0.5em;
-  height: 0.18em;
-  border: 0.085em solid var(--primary);
-  border-bottom: 0;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  transform: translateX(-50%);
-  box-sizing: border-box;
-}
 .et-sidebar__logo {
-  font-size: 23px;
-  padding-top: 4px;
+  font-size: 24px;
 }
 
 /* ───────────── Alt sekmeler (projedeki tahtalar) ───────────── */
@@ -1713,6 +1696,7 @@ button.et-chip:hover {
 }
 .et-auth__wordmark {
   font-size: 40px;
+  margin: 4px 0 14px;
 }
 
 /* ───────────── Bildirimler kartı ───────────── */

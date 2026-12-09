@@ -1,7 +1,7 @@
 // musved service worker: uygulamanın kabuğunu önbelleğe alır (hızlı açılış,
 // bağlantı koparsa son sürüm açılır). Supabase istekleri asla önbelleğe alınmaz.
 const SHELL = "et-shell-v2";
-const STATIC = "et-static-v2";
+const STATIC = "et-static-v3"; // v3: yeni logo ve ikonlar
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL).then((c) => c.add("/")).then(() => self.skipWaiting()));
@@ -66,7 +66,7 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       tag: data.tag,
       icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      badge: "/icons/badge-96.png",
       data: { url: data.url || "/" },
     }),
   );
