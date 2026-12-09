@@ -1,4 +1,4 @@
--- Ekip Tahtası — temel şema (Aşama 1)
+-- musved — temel şema (Aşama 1)
 -- Tek ekip alanı: `members` tablosundaki herkes tüm veriyi görür ve düzenler.
 
 -- ───────────────────────── Üyeler ve davetler ─────────────────────────

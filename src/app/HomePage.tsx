@@ -16,9 +16,10 @@ export function HomePage() {
     <div className="et-page">
       <PageHeader title="Hoş geldiniz" />
       <div className="et-page__body et-empty">
-        <p>Soldaki kenar çubuğundan bir proje oluşturun, sonra içine tahta ekleyin.</p>
+        <p>Soldaki kenar çubuğundan bir proje oluşturun; ilk tahtası kendiliğinden açılır.</p>
         <p className="et-muted">
-          Örneğin “Fersah” projesi → “Giriş ekranı”, “Oyun ekranı”, “Hatalar” tahtaları.
+          Projedeki diğer tahtalar ekranın altında sekme olarak durur: + ile yenisini ekleyin, çift tıklayarak adını
+          değiştirin.
         </p>
       </div>
     </div>

@@ -1,4 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { Logo } from "../../ui/Logo";
+import { lastBoardKey, runAction, useBoardActions } from "./boardActions";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../lib/auth";
 import { useBoards, useProjects, useTreeMutations } from "../../lib/queries";
@@ -29,14 +31,9 @@ import {
 
 type DialogState =
   | { kind: "newProject" }
-  | { kind: "newBoard"; projectId: string }
   | { kind: "renameProject"; project: Project }
-  | { kind: "renameBoard"; board: Board }
   | { kind: "deleteProject"; project: Project; boardCount: number }
-  | { kind: "deleteBoard"; board: Board }
   | null;
-
-const EXPANDED_KEY = "et.expandedProjects";
 
 export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSearch: () => void }) {
   const { member } = useAuth();
@@ -45,26 +42,13 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
   const projects = useProjects();
   const boards = useBoards();
   const mut = useTreeMutations();
+  const boardActions = useBoardActions();
 
   const [dialog, setDialog] = useState<DialogState>(null);
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuItem[] } | null>(null);
   const [showArchive, setShowArchive] = useState(false);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(EXPANDED_KEY) || "{}");
-    } catch {
-      return {};
-    }
-  });
 
   const activeBoard = boards.data?.find((b) => b.id === boardId);
-
-  const isExpanded = (id: string) => expanded[id] ?? true;
-  const toggle = (id: string) => {
-    const next = { ...expanded, [id]: !isExpanded(id) };
-    setExpanded(next);
-    localStorage.setItem(EXPANDED_KEY, JSON.stringify(next));
-  };
 
   const { active, archivedProjects, archivedBoards, boardsByProject } = useMemo(() => {
     const ps = projects.data ?? [];
@@ -86,16 +70,27 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
     };
   }, [projects.data, boards.data]);
 
-  const run = async (p: Promise<unknown>, okText?: string) => {
+  const run = runAction;
+  const projectName = (id: string) => projects.data?.find((p) => p.id === id)?.name ?? "";
+
+  /** Projeyi aç: projede son açılan tahtaya git; tahta yoksa ilkini oluştur */
+  const openProject = (p: Project) => {
+    const list = boardsByProject.get(p.id) ?? [];
+    if (!list.length) return boardActions.addBoard(p.id);
+    const last = localStorage.getItem(lastBoardKey(p.id));
+    const target = list.find((b) => b.id === last) ?? list[0];
+    navigate(`/t/${target.id}`);
+  };
+
+  const createProject = async (name: string) => {
     try {
-      await p;
-      if (okText) toast(okText);
+      const p = await mut.createProject.mutateAsync(name);
+      const b = await mut.createBoard.mutateAsync({ projectId: p.id, name: "Tahta 1" });
+      navigate(`/t/${b.id}`);
     } catch (err) {
       toast(errorText(err), "error");
     }
   };
-
-  const projectName = (id: string) => projects.data?.find((p) => p.id === id)?.name ?? "";
 
   const projectMenu = (p: Project): MenuItem[] =>
     p.archived_at
@@ -118,12 +113,15 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
           },
         ]
       : [
-          { label: "Yeni tahta", icon: PlusIcon, onSelect: () => setDialog({ kind: "newBoard", projectId: p.id }) },
+          { label: "Yeni tahta", icon: PlusIcon, onSelect: () => boardActions.addBoard(p.id) },
           { label: "Yeniden adlandır", icon: pencilIcon, onSelect: () => setDialog({ kind: "renameProject", project: p }) },
           {
             label: "Arşivle",
             icon: archiveIcon,
-            onSelect: () => run(mut.archiveProject.mutateAsync({ id: p.id, archived: true }), "Proje arşivlendi"),
+            onSelect: () => {
+              if (activeBoard?.project_id === p.id) navigate("/");
+              run(mut.archiveProject.mutateAsync({ id: p.id, archived: true }), "Proje arşivlendi");
+            },
           },
           {
             label: "Sil…",
@@ -138,54 +136,6 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
           },
         ];
 
-  const boardMenu = (b: Board): MenuItem[] => {
-    const targets = active.filter((p) => p.id !== b.project_id);
-    const items: MenuItem[] = b.archived_at
-      ? [
-          {
-            label: "Arşivden çıkar",
-            icon: unarchiveIcon,
-            onSelect: () => run(mut.archiveBoard.mutateAsync({ id: b.id, archived: false })),
-          },
-        ]
-      : [
-          { label: "Yeniden adlandır", icon: pencilIcon, onSelect: () => setDialog({ kind: "renameBoard", board: b }) },
-          {
-            label: "Kopyala",
-            icon: DuplicateIcon,
-            onSelect: () =>
-              run(
-                mut.duplicateBoard.mutateAsync(b.id).then((id) => navigate(`/t/${id}`)),
-                "Tahta kopyalandı",
-              ),
-          },
-          {
-            label: "Başka projeye taşı",
-            icon: moveIcon,
-            disabled: targets.length === 0,
-            onSelect: () => {},
-            children: targets.map((p) => ({
-              label: p.name,
-              icon: folderIcon,
-              onSelect: () =>
-                run(mut.moveBoard.mutateAsync({ id: b.id, projectId: p.id }), `“${p.name}” projesine taşındı`),
-            })),
-          },
-          {
-            label: "Arşivle",
-            icon: archiveIcon,
-            onSelect: () => run(mut.archiveBoard.mutateAsync({ id: b.id, archived: true }), "Tahta arşivlendi"),
-          },
-        ];
-    items.push({
-      label: "Sil…",
-      icon: TrashIcon,
-      danger: true,
-      onSelect: () => setDialog({ kind: "deleteBoard", board: b }),
-    });
-    return items;
-  };
-
   const openMenu = (e: React.MouseEvent<HTMLElement>, items: MenuItem[]) => {
     e.preventDefault();
     e.stopPropagation();
@@ -195,9 +145,9 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
   const loading = projects.isLoading || boards.isLoading;
 
   return (
-    <nav className="et-sidebar" aria-label="Projeler ve tahtalar">
+    <nav className="et-sidebar" aria-label="Projeler">
       <div className="et-sidebar__header">
-        <span className="et-sidebar__title">Ekip Tahtası</span>
+        <Logo className="et-sidebar__logo" />
         <button className="et-icon-btn" title="Kenar çubuğunu gizle" aria-label="Kenar çubuğunu gizle" onClick={onCollapse}>
           {sidebarLeftIcon}
         </button>
@@ -239,62 +189,33 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
           </div>
         )}
         {active.map((p) => {
-          const list = boardsByProject.get(p.id) ?? [];
-          const open = isExpanded(p.id);
+          const count = boardsByProject.get(p.id)?.length ?? 0;
+          const isActive = activeBoard?.project_id === p.id;
           return (
-            <div key={p.id} className="et-tree__group">
-              <div
-                className="et-row et-row--project"
-                onClick={() => toggle(p.id)}
-                onContextMenu={(e) => openMenu(e, projectMenu(p))}
-              >
-                <span className={"et-row__chevron" + (open ? "" : " is-closed")}>{chevronDownIcon}</span>
-                <span className="et-row__name" title={p.name}>
-                  {p.name}
-                </span>
-                <span className="et-row__actions">
-                  <button
-                    className="et-icon-btn et-icon-btn--sm"
-                    title="Yeni tahta"
-                    aria-label={`${p.name} içine yeni tahta`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDialog({ kind: "newBoard", projectId: p.id });
-                    }}
-                  >
-                    {PlusIcon}
-                  </button>
-                  <button
-                    className="et-icon-btn et-icon-btn--sm"
-                    title="Diğer"
-                    aria-label={`${p.name} seçenekleri`}
-                    onClick={(e) => openMenu(e, projectMenu(p))}
-                  >
-                    {DotsHorizontalIcon}
-                  </button>
-                </span>
-              </div>
-              {open && (
-                <div className="et-tree__children">
-                  {list.length === 0 && (
-                    <button
-                      className="et-row et-row--placeholder"
-                      onClick={() => setDialog({ kind: "newBoard", projectId: p.id })}
-                    >
-                      <span className="et-row__icon">{PlusIcon}</span>
-                      <span>Tahta ekle</span>
-                    </button>
-                  )}
-                  {list.map((b) => (
-                    <BoardRow
-                      key={b.id}
-                      board={b}
-                      active={b.id === boardId}
-                      onMenu={(e) => openMenu(e, boardMenu(b))}
-                    />
-                  ))}
-                </div>
-              )}
+            <div
+              key={p.id}
+              role="link"
+              tabIndex={0}
+              className={"et-row et-row--project" + (isActive ? " is-active" : "")}
+              onClick={() => openProject(p)}
+              onKeyDown={(e) => e.key === "Enter" && openProject(p)}
+              onContextMenu={(e) => openMenu(e, projectMenu(p))}
+            >
+              <span className="et-row__icon">{folderIcon}</span>
+              <span className="et-row__name" title={p.name}>
+                {p.name}
+              </span>
+              {count > 1 && <span className="et-row__count">{count}</span>}
+              <span className="et-row__actions">
+                <button
+                  className="et-icon-btn et-icon-btn--sm"
+                  title="Diğer"
+                  aria-label={`${p.name} seçenekleri`}
+                  onClick={(e) => openMenu(e, projectMenu(p))}
+                >
+                  {DotsHorizontalIcon}
+                </button>
+              </span>
             </div>
           );
         })}
@@ -326,7 +247,7 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
                     board={b}
                     active={b.id === boardId}
                     subtitle={projectName(b.project_id)}
-                    onMenu={(e) => openMenu(e, boardMenu(b))}
+                    onMenu={(e) => openMenu(e, boardActions.boardMenu(b))}
                   />
                 ))}
               </div>
@@ -358,20 +279,7 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
           label="Proje adı"
           confirmLabel="Oluştur"
           onClose={() => setDialog(null)}
-          onSubmit={(name) => run(mut.createProject.mutateAsync(name))}
-        />
-      )}
-      {dialog?.kind === "newBoard" && (
-        <PromptDialog
-          title="Yeni tahta"
-          label={`“${projectName(dialog.projectId)}” projesinde tahta adı`}
-          confirmLabel="Oluştur"
-          onClose={() => setDialog(null)}
-          onSubmit={(name) => {
-            const projectId = dialog.projectId;
-            if (!isExpanded(projectId)) toggle(projectId);
-            run(mut.createBoard.mutateAsync({ projectId, name }).then((b) => navigate(`/t/${b.id}`)));
-          }}
+          onSubmit={createProject}
         />
       )}
       {dialog?.kind === "renameProject" && (
@@ -380,14 +288,6 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
           initial={dialog.project.name}
           onClose={() => setDialog(null)}
           onSubmit={(name) => run(mut.renameProject.mutateAsync({ id: dialog.project.id, name }))}
-        />
-      )}
-      {dialog?.kind === "renameBoard" && (
-        <PromptDialog
-          title="Tahtayı yeniden adlandır"
-          initial={dialog.board.name}
-          onClose={() => setDialog(null)}
-          onSubmit={(name) => run(mut.renameBoard.mutateAsync({ id: dialog.board.id, name }))}
         />
       )}
       {dialog?.kind === "deleteProject" && (
@@ -413,22 +313,7 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
           }}
         />
       )}
-      {dialog?.kind === "deleteBoard" && (
-        <ConfirmDialog
-          title="Tahta silinsin mi?"
-          message={
-            <>
-              <b>{dialog.board.name}</b> tahtası ve notları kalıcı olarak silinecek. Bu işlem geri alınamaz.
-              Sadece gizlemek istiyorsanız arşivleyin.
-            </>
-          }
-          onClose={() => setDialog(null)}
-          onConfirm={() => {
-            run(mut.deleteBoard.mutateAsync(dialog.board.id), "Tahta silindi");
-            if (dialog.board.id === boardId) navigate("/");
-          }}
-        />
-      )}
+      {boardActions.dialogs}
     </nav>
   );
 }

@@ -24,7 +24,7 @@ import type {
   OrderedExcalidrawElement,
   ExcalidrawTextElement,
   StrokeVariability,
-  ExcalidrawImageElement, // EKIP-TAHTASI
+  ExcalidrawImageElement, // MUSVED
 } from "@excalidraw/element/types";
 
 import type { Merge, MaybePromise } from "@excalidraw/common/utility-types";
@@ -964,7 +964,7 @@ export interface ExcalidrawProps {
     data: ClipboardData,
     event: ClipboardEvent | null,
   ) => Promise<boolean> | boolean;
-  // EKIP-TAHTASI: görseller (yapıştırma, sürükle-bırak, araç) tuvale yerleştikten
+  // MUSVED: görseller (yapıştırma, sürükle-bırak, araç) tuvale yerleştikten
   // sonra çağrılır; altlarına otomatik not kutusu eklemek için kullanılır.
   onImagesInserted?: (
     imageElements: readonly NonDeleted<ExcalidrawImageElement>[],
@@ -1539,7 +1539,7 @@ export interface ExcalidrawImperativeAPI {
   setCursor: InstanceType<typeof App>["cursor"]["set"];
   resetCursor: InstanceType<typeof App>["cursor"]["reset"];
   toggleSidebar: InstanceType<typeof App>["toggleSidebar"];
-  // EKIP-TAHTASI: var olan bir metin öğesini düzenleme kipinde açmak için
+  // MUSVED: var olan bir metin öğesini düzenleme kipinde açmak için
   startTextEditing: InstanceType<typeof App>["text"]["startTextEditing"];
   getEditorInterface: () => EditorInterface;
   /**

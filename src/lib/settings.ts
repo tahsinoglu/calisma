@@ -3,14 +3,17 @@ import { supabase } from "./supabase";
 
 export interface UserSettings {
   auto_note: boolean;
+  notify_assign: boolean;
+  notify_remind: boolean;
+  notify_morning: boolean;
 }
-const DEFAULTS: UserSettings = { auto_note: true };
+const DEFAULTS: UserSettings = { auto_note: true, notify_assign: true, notify_remind: true, notify_morning: true };
 
 export function useUserSettings() {
   return useQuery({
     queryKey: ["user_settings"],
     queryFn: async (): Promise<UserSettings> => {
-      const { data, error } = await supabase.from("user_settings").select("auto_note").maybeSingle();
+      const { data, error } = await supabase.from("user_settings").select("auto_note, notify_assign, notify_remind, notify_morning").maybeSingle();
       if (error) throw error;
       return { ...DEFAULTS, ...(data ?? {}) };
     },

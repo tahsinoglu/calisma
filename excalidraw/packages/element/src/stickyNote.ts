@@ -424,19 +424,20 @@ export const getBaseFontSizeUpdate = (
     : { fontSize };
 };
 
+// MUSVED: not kağıdı tarihi Türkçe ay kısaltmalarıyla (İngilizce yerine)
 const MONTHS = [
-  "Jan",
-  "Feb",
+  "Oca",
+  "Şub",
   "Mar",
-  "Apr",
+  "Nis",
   "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
+  "Haz",
+  "Tem",
+  "Ağu",
+  "Eyl",
+  "Eki",
+  "Kas",
+  "Ara",
 ];
 
 /**

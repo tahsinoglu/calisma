@@ -9,10 +9,11 @@ Excalidraw kaynak kodu `excalidraw/packages/` altında tutulur. Kaynak:
   (`excalidraw-app`, `examples`, `packages/utils` ve test klasörleri alınmadı.)
 - Lisans: `excalidraw/LICENSE` (MIT, orijinali korunmuştur). Her alt paketteki LICENSE dosyaları da korunmuştur.
 
-Kodda yaptığımız her değişiklik `// EKIP-TAHTASI:` yorumuyla işaretlidir. Hepsini bulmak için:
+Kodda yaptığımız her değişiklik `// MUSVED:` yorumuyla işaretlidir (uygulamanın eski çalışma adı
+döneminde `EKIP-TAHTASI` idi; hepsi `MUSVED` olarak değiştirildi). Hepsini bulmak için:
 
 ```bash
-grep -rn "EKIP-TAHTASI" excalidraw/
+grep -rn "MUSVED" excalidraw/
 ```
 
 ## Değişiklik listesi
@@ -23,6 +24,7 @@ grep -rn "EKIP-TAHTASI" excalidraw/
 | 2 | `packages/excalidraw/types.ts` (`ExcalidrawProps`) + `packages/excalidraw/index.tsx` | Yeni prop: `onImagesInserted(imageElements)`. `index.tsx` bu prop'u `App`'e iletir; `types.ts`'e `ExcalidrawImageElement` tipi import edildi. | Yapıştırılan görsellerin altına otomatik not kutusu açmak için görsellerin tuvale yerleştiği anı bilmemiz gerekiyor; dışa açık API'de böyle bir olay yok. |
 | 3 | `packages/excalidraw/components/App.tsx` (`insertImages`) | Görseller yerleştirilip `actionFinalize` çalıştıktan sonra `this.props.onImagesInserted?.(positioned)` çağrılıyor. | 2 numaralı prop'un tetiklendiği yer. Yapıştırma, sürükle-bırak ve görsel aracı aynı fonksiyondan geçer. |
 | 4 | `packages/excalidraw/types.ts` (`ExcalidrawImperativeAPI`) + `components/App.tsx` (`createExcalidrawAPI`) | API'ye `startTextEditing(opts)` eklendi (iç `this.text.startTextEditing`'i çağırır). | Oluşturduğumuz not kutusunu imleç içinde, yazmaya hazır açmak için. Dışa açık API'de metin düzenlemeyi başlatan bir yol yok. |
+| 5 | `packages/element/src/stickyNote.ts` (`MONTHS`) | Not kağıdının altındaki oluşturma tarihi Türkçe ay kısaltmalarıyla yazılıyor ("9 Dec" yerine "9 Ara"). | Paket dil ayarı almıyor, ay adları sabit İngilizce; arayüz Türkçe. |
 
 ## Güncelleme nasıl yapılır (gerekirse)
 
@@ -30,5 +32,5 @@ grep -rn "EKIP-TAHTASI" excalidraw/
 2. Yukarıdaki commit ile yeni commit arasındaki farkı `packages/` için çıkarın:
    `git diff f50332d..upstream/master -- packages/ > yama.diff`
 3. Yamayı `excalidraw/` altına uygulayın (`git apply --directory=excalidraw yama.diff`), çakışmaları elle çözün.
-4. Bu tablodaki değişikliklerin hâlâ yerinde olduğunu `grep EKIP-TAHTASI` ile kontrol edin.
+4. Bu tablodaki değişikliklerin hâlâ yerinde olduğunu `grep MUSVED` ile kontrol edin.
 5. Bu dosyadaki commit kimliğini güncelleyin.

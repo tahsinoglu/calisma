@@ -1,7 +1,7 @@
-// Ekip Tahtası service worker: uygulamanın kabuğunu önbelleğe alır (hızlı açılış,
+// musved service worker: uygulamanın kabuğunu önbelleğe alır (hızlı açılış,
 // bağlantı koparsa son sürüm açılır). Supabase istekleri asla önbelleğe alınmaz.
-const SHELL = "et-shell-v1";
-const STATIC = "et-static-v1";
+const SHELL = "et-shell-v2";
+const STATIC = "et-static-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL).then((c) => c.add("/")).then(() => self.skipWaiting()));
@@ -51,4 +51,38 @@ self.addEventListener("fetch", (event) => {
       ),
     );
   }
+});
+
+// ── Bildirimler (Aşama 2) ──
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: "musved", body: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "musved", {
+      body: data.body || "",
+      tag: data.tag,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const client = list.find((c) => new URL(c.url).origin === self.location.origin);
+      if (client) {
+        client.postMessage({ type: "navigate", url });
+        return client.focus();
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
 });

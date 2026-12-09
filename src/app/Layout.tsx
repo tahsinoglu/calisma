@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { refreshPushSubscription } from "../lib/push";
 import { Sidebar } from "../features/boards/Sidebar";
 import { SearchDialog } from "../features/search/SearchDialog";
 import { isModKey } from "../lib/platform";
@@ -33,6 +34,18 @@ export function Layout() {
     });
   }, []);
   const openSearch = useCallback(() => setSearchOpen(true), []);
+
+  // Bildirime tıklanınca service worker açık pencereye adres gönderir
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === "navigate" && typeof e.data.url === "string") navigate(e.data.url);
+    };
+    navigator.serviceWorker.addEventListener("message", onMsg);
+    refreshPushSubscription().catch(() => {});
+    return () => navigator.serviceWorker.removeEventListener("message", onMsg);
+  }, [navigate]);
 
   // Dar ekranda sayfa değişince kenar çubuğunu kapat
   useEffect(() => {

@@ -1,4 +1,6 @@
-# Ekip Tahtası
+# musved
+
+_(Eski çalışma adı: Ekip Tahtası. Kod içindeki `et-` CSS/anahtar önekleri o dönemden kalmadır.)_
 
 Excalidraw tuvali + not/görev paneli + bildirimli hatırlatmalar. Küçük ekipler için, Türkçe arayüz.
 
@@ -28,14 +30,14 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
 - Yazı tipleri derlemeye dahil edilir ve kendi alan adımızdan sunulur (`window.EXCALIDRAW_ASSET_PATH = "/"`).
 
 ### 2. Yayın (Vercel)
-- Vercel projesi: `ekip-tahtasi` (bağlantı bilgisi `.vercel/project.json`; gizli bilgi içermez).
-- Adres: https://ekip-tahtasi.vercel.app
+- Vercel projesi: `musved` (bağlantı bilgisi `.vercel/project.json`; gizli bilgi içermez).
+- Adres: https://musved.vercel.app (eski adres https://ekip-tahtasi.vercel.app de aynı projeye bağlı, çalışmaya devam eder).
 - Yayınlamak için: `VERCEL_TOKEN=<token> pnpm yayinla` (derler, `dist/` klasörünü üretime yükler).
 - Tek sayfa uygulama yönlendirmesi ve önbellek başlıkları: `public/vercel.json`.
 - Projenin Settings → Deployment Protection → "Vercel Authentication" ayarı **kapalı** olmalı, yoksa ekip üyeleri Vercel girişi ister.
 
 ### 3. Supabase
-- Proje: `ekip-tahtasi` (ref `cdyvutzblzepvwkjcwhg`, bölge `ap-south-1`), ücretsiz plan.
+- Proje: `musved` (ref `cdyvutzblzepvwkjcwhg`, bölge `ap-south-1`), ücretsiz plan.
 - Yönetim erişimi: Supabase hesabındaki **Access Tokens** sayfasından üretilen token (yalnızca bu proje; Project, Database, Application services için okuma/yazma). Token koda yazılmaz.
 - Veritabanı şeması `supabase/migrations/` altında, sırayla uygulanır:
   `SUPABASE_REF=<ref> SUPABASE_ACCESS_TOKEN=<token> python3 scripts/sql.py supabase/migrations/<dosya>.sql`
@@ -44,9 +46,11 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
   - `..._tahta_islemleri.sql`: tahta kopyalama
   - `..._kaydetme.sql`: kaydetme + çakışma uyarısı
   - `..._yonetici_daveti.sql`: yalnızca davetliler girebilir; yönetici de davetle eklenir
+  - `..._bildirimler.sql`: web push abonelikleri, bildirim kuyruğu, görev atama tetikleyicisi, hatırlatma/sabah özeti, pg_cron işleri
 - **İlk yönetici:** `insert into public.invites (email, role) values ('<eposta>', 'admin');` — sonra bu e-postayla giriş yapılır.
 - Auth ayarları (Management API `PATCH /v1/projects/<ref>/config/auth`):
-  `site_url = https://ekip-tahtasi.vercel.app`, `uri_allow_list = https://ekip-tahtasi.vercel.app/**, http://localhost:5173/**, http://localhost:4173/**`, `mailer_otp_length = 6`.
+  `site_url = https://musved.vercel.app`, `uri_allow_list = https://musved.vercel.app/**, https://ekip-tahtasi.vercel.app/**, http://localhost:5173/**, http://localhost:4173/**`, `mailer_otp_length = 6`,
+  e-posta konusu `musved giriş kodu: {{ .Token }}`, gönderen adı `musved`.
 - E-posta şablonu (kod + bağlantı): `supabase/email-giris-sablonu.html`. Ücretsiz planda şablon değiştirmek ve
   ekip dışına e-posta göndermek için **özel SMTP gerekir** (bkz. aşağıdaki SMTP bölümü).
 - Ön yüz ortam değişkenleri (`.env`, git'e girmez; örnek `.env.example`):
@@ -91,3 +95,33 @@ Zip, tarayıcıda `fflate` ile oluşturulur; sunucuya bir şey gönderilmez.
 - iPhone/iPad: Safari → Paylaş → **Ana Ekrana Ekle**. Ana ekrandan açılan uygulamada e-postadaki bağlantı
   Safari'de açılacağı için girişte **6 haneli kodu** kullanın.
 - Excalidraw şekil kütüphanesi ("Kütüphanelere göz at") bu cihazın tarayıcısında saklanır.
+
+### 8. Projeler ve tahtalar
+- Sol kenar çubuğunda yalnızca projeler var. Projeye tıklayınca o projede en son açılan tahtaya gidilir.
+- Yeni proje yalnızca ad sorar; ilk tahtası ("Tahta 1") kendiliğinden oluşur.
+- Projenin tahtaları ekranın altında sekme olarak durur (Excel sayfaları gibi): **+** yeni tahta, **çift tıklama** (veya F2)
+  yeniden adlandırma, **sağ tık / ▾** kopyala, başka projeye taşı, arşivle, sil.
+- Yapıştırılan görseller hafif yuvarlak köşeyle gelir (görsel boyutuna göre 4–12 birim). Excalidraw'ın **Kenarlar**
+  seçeneğiyle daha yuvarlak ya da keskin yapılabilir.
+- Görsel seçiliyken altında notu yoksa **Altına not ekle** düğmesi çıkar (not kutusunu sonradan eklemek için).
+- Yeni yazılar ilk açılışta **S** boyutunda başlar.
+
+### 9. Bildirimler (web push)
+Akış: görev atanınca veritabanı tetikleyicisi `notification_queue` tablosuna yazar ve `push-tick` Edge Function'ını
+hemen çağırır. `pg_cron` her dakika da `push-tick`'i çağırır; fonksiyon hatırlatma zamanı gelen görevleri ve
+(08:30–10:00 arası, günde bir kez) sabah özetini kuyruğa ekler, kuyruktakileri kişinin tüm cihazlarına gönderir.
+
+Kurulum (bir kez yapıldı):
+1. VAPID anahtar çifti üretildi (P-256). Açık anahtar `.env` → `VITE_VAPID_PUBLIC_KEY` (istemciye gider);
+   gizli anahtar `.env` → `VAPID_PRIVATE_KEY` (yalnızca yerel kayıt, git'e girmez). Üretmek için:
+   `node -e 'const c=require("crypto");const k=c.generateKeyPairSync("ec",{namedCurve:"prime256v1"}).privateKey.export({format:"jwk"});const b=s=>Buffer.from(s,"base64url");console.log(Buffer.concat([Buffer.from([4]),b(k.x),b(k.y)]).toString("base64url"),k.d)'`
+2. Rastgele bir cron sırrı üretildi → `.env` → `PUSH_CRON_SECRET`.
+3. Edge Function gizli ayarları (Management API `POST /v1/projects/<ref>/secrets` ya da panel → Edge Functions → Secrets):
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT=https://musved.vercel.app`, `PUSH_CRON_SECRET`.
+4. Aynı cron sırrı veritabanı kasasına: `select vault.create_secret('<PUSH_CRON_SECRET>', 'push_cron_secret');`
+5. Migration `..._bildirimler.sql` uygulandı (pg_net, pg_cron, tablolar, `musved-push-tick` her dakika).
+6. Fonksiyon yayını: `supabase/functions/push-tick/index.ts`, JWT doğrulaması kapalı (kendi sırrıyla korunur):
+   `curl -X POST "https://api.supabase.com/v1/projects/<ref>/functions/deploy?slug=push-tick" -H "Authorization: Bearer <token>" --form-string 'metadata={"entrypoint_path":"index.ts","name":"push-tick","verify_jwt":false}' -F "file=@supabase/functions/push-tick/index.ts"`
+
+Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı). iPhone/iPad'de önce Safari → Paylaş →
+**Ana Ekrana Ekle** gerekir (iOS 16.4+); Ayarlar sayfası bunu adım adım gösterir. Bildirime dokununca ilgili görev açılır.

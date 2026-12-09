@@ -1,6 +1,6 @@
 {
-  "name": "Ekip Tahtası",
-  "short_name": "Tahta",
+  "name": "musved",
+  "short_name": "musved",
   "description": "Ekip için tahta, notlar ve görevler",
   "lang": "tr",
   "start_url": "/",

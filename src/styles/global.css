@@ -1,4 +1,4 @@
-/* Ekip Tahtası — Excalidraw'ın renk ve çizgi diliyle uyumlu, Apple sadeliğinde arayüz */
+/* musved — Excalidraw'ın renk ve çizgi diliyle uyumlu, Apple sadeliğinde arayüz */
 
 :root {
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto,
@@ -298,7 +298,7 @@ kbd {
   color: var(--muted);
 }
 .et-row--project {
-  font-weight: 500;
+  font-weight: 400;
 }
 .et-row--placeholder {
   color: var(--muted);
@@ -810,9 +810,16 @@ kbd {
 }
 
 /* ───────────── Tahta ───────────── */
-.board-canvas {
+.board-page {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.board-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 .et-board-loading {
   height: 100%;
@@ -1515,4 +1522,212 @@ button.et-chip:hover {
   .excalidraw .et-export-trigger .sidebar-trigger {
     padding: 0 10px;
   }
+}
+
+/* ───────────── Logo ───────────── */
+.et-logo {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--text);
+  user-select: none;
+}
+.et-logo__u {
+  position: relative;
+}
+.et-logo__u::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.15em;
+  width: 0.5em;
+  height: 0.18em;
+  border: 0.085em solid var(--primary);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}
+.et-sidebar__logo {
+  font-size: 23px;
+  padding-top: 4px;
+}
+
+/* ───────────── Alt sekmeler (projedeki tahtalar) ───────────── */
+.et-tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: calc(38px + var(--safe-bottom));
+  padding: 0 12px var(--safe-bottom) 8px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-mid);
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.et-tabs__list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.et-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+.et-tab-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  max-width: 220px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.et-tab-item:hover {
+  background: var(--surface-low);
+  color: var(--text);
+}
+.et-tab-item.is-active {
+  background: var(--island);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.06);
+  padding-right: 4px;
+}
+.et-tab-item__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.et-tab-item__more,
+.et-tabs__add {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.et-tab-item__more svg {
+  width: 14px;
+  height: 14px;
+}
+.et-tabs__add {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+}
+.et-tabs__add svg {
+  width: 16px;
+  height: 16px;
+}
+.et-tab-item__more:hover,
+.et-tabs__add:hover {
+  background: var(--surface-low);
+  color: var(--text);
+}
+.et-tab-item__input {
+  font: inherit;
+  color: var(--text);
+  border: 0;
+  outline: 2px solid var(--primary);
+  border-radius: 4px;
+  padding: 1px 4px;
+  background: var(--island);
+  min-width: 60px;
+}
+.et-tabs .et-save {
+  flex: none;
+}
+@media (max-width: 600px) {
+  .et-tabs .et-save {
+    display: none;
+  }
+}
+
+/* ───────────── Görselin altına not ekle ───────────── */
+.et-note-chip {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--island);
+  color: var(--text);
+  font: 500 12px var(--font-ui);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.et-note-chip svg {
+  width: 14px;
+  height: 14px;
+  color: var(--primary);
+}
+.et-note-chip:hover {
+  border-color: var(--primary);
+}
+.et-auth__wordmark {
+  font-size: 40px;
+}
+
+/* ───────────── Bildirimler kartı ───────────── */
+.et-card__sub {
+  margin: 14px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.et-row-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.et-guide {
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-high);
+  line-height: 1.5;
+}
+.et-guide p {
+  margin: 0 0 8px;
+}
+.et-guide__steps {
+  margin: 0;
+  padding-left: 20px;
+}
+.et-guide__steps li {
+  margin: 4px 0;
+}
+.et-guide__icon {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: -3px;
+  color: var(--primary);
+}
+.et-card .et-switch-row + .et-switch-row,
+.et-card__sub + .et-switch-row {
+  margin-top: 10px;
 }

@@ -4,8 +4,11 @@ import {
   MainMenu,
   Sidebar,
   restoreElements,
+  newElementWith,
   useHandleLibrary,
 } from "@excalidraw/excalidraw";
+import { ROUNDNESS } from "@excalidraw/common";
+import type { ExcalidrawElement, ExcalidrawImageElement, NonDeleted } from "@excalidraw/element/types";
 import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -15,16 +18,18 @@ import { LAST_BOARD_KEY } from "../../app/HomePage";
 import { useSystemTheme } from "../../lib/useSystemTheme";
 import { errorText } from "../../lib/supabase";
 import { useBoards, useProjects } from "../../lib/queries";
-import { loadBoard, useBoardSync, type LoadedBoard, type SaveStatus } from "./useBoardSync";
+import { loadBoard, useBoardSync, type LoadedBoard } from "./useBoardSync";
 import { loadBoardFiles, referencedFileIds, uploadMissingFiles } from "./files";
 import { AutoNoteController } from "./autoNote";
 import { useUserSettings } from "../../lib/settings";
 import { toast } from "../../ui/toast";
-import { notesIcon, tasksIcon } from "../../ui/icons";
+import { PlusIcon, notesIcon, tasksIcon } from "../../ui/icons";
 import { NotesPanel } from "../notes/NotesPanel";
 import { BoardTasksPanel } from "../tasks/BoardTasksPanel";
 import { useNotes, useTasks } from "../../lib/notesTasks";
 import { ExportButton } from "../export/ExportButton";
+import { BoardTabs } from "./BoardTabs";
+import { lastBoardKey } from "./boardActions";
 import { BoardContext, describe, pickSelected, type BoardCtx } from "./boardContext";
 
 const PANEL = "ekip";
@@ -106,11 +111,14 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
   const boardName = meta?.name ?? board.name;
 
   useEffect(() => {
-    document.title = `${boardName} · Ekip Tahtası`;
+    document.title = `${boardName} · musved`;
     return () => {
-      document.title = "Ekip Tahtası";
+      document.title = "musved";
     };
   }, [boardName]);
+  useEffect(() => {
+    if (meta?.project_id) localStorage.setItem(lastBoardKey(meta.project_id), board.id);
+  }, [meta?.project_id, board.id]);
 
   useHandleLibrary({ excalidrawAPI: api, adapter: libraryAdapter as never });
 
@@ -188,6 +196,60 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     );
   };
 
+  // ── "Altına not ekle": tek görsel seçiliyken ve notu yokken altında küçük düğme ──
+  const [noteChip, setNoteChip] = useState<{ imageId: string; x: number; y: number } | null>(null);
+  const chipKey = useRef("");
+  const trackNoteChip = (appState: AppState, elements: readonly ExcalidrawElement[]) => {
+    let next: { imageId: string; x: number; y: number } | null = null;
+    const ids = Object.keys(appState.selectedElementIds).filter((id) => appState.selectedElementIds[id]);
+    const busy =
+      appState.editingTextElement ||
+      appState.selectedElementsAreBeingDragged ||
+      appState.isResizing ||
+      appState.isRotating ||
+      appState.viewModeEnabled ||
+      appState.croppingElementId;
+    if (ids.length === 1 && !busy) {
+      const img = elements.find((e) => e.id === ids[0] && !e.isDeleted && e.type === "image");
+      if (img) {
+        const hasNote = elements.some(
+          (e) => !e.isDeleted && e.type === "text" && e.groupIds.some((g) => img.groupIds.includes(g)),
+        );
+        if (!hasNote) {
+          const z = appState.zoom.value;
+          next = {
+            imageId: img.id,
+            x: (img.x + appState.scrollX) * z,
+            y: (img.y + img.height + appState.scrollY) * z + 10,
+          };
+        }
+      }
+    }
+    const key = next ? `${next.imageId}:${Math.round(next.x)}:${Math.round(next.y)}` : "";
+    if (key !== chipKey.current) {
+      chipKey.current = key;
+      setNoteChip(next);
+    }
+  };
+
+  /** Yapıştırılan görseller hafif yuvarlak köşeyle gelsin (Kenarlar'dan değiştirilebilir) */
+  const softenImageCorners = (images: readonly NonDeleted<ExcalidrawImageElement>[]) => {
+    if (!api) return;
+    const radius = new Map(
+      images.map((i) => [i.id, Math.round(Math.min(12, Math.max(4, Math.min(i.width, i.height) * 0.04)))]),
+    );
+    api.updateScene({
+      elements: api
+        .getSceneElementsIncludingDeleted()
+        .map((el) =>
+          radius.has(el.id) && !el.roundness
+            ? newElementWith(el, { roundness: { type: ROUNDNESS.ADAPTIVE_RADIUS, value: radius.get(el.id)! } })
+            : el,
+        ),
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+  };
+
   const focusElement = useCallback(
     (elementId: string) => {
       if (!api) return false;
@@ -244,7 +306,8 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     }
     return {
       elements: board.scene.elements ?? [],
-      appState: { ...board.scene.appState, ...view },
+      // yazılar ilk açılışta küçük (S) boyutta başlasın
+      appState: { currentItemFontSize: 16, ...board.scene.appState, ...view },
       scrollToContent: !view.scrollX && (board.scene.elements?.length ?? 0) > 0,
     };
   }, [board]);
@@ -262,6 +325,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
 
   return (
     <BoardContext.Provider value={ctx}>
+    <div className="board-page">
     <div className="board-canvas">
       <Excalidraw
         langCode="tr-TR"
@@ -273,9 +337,11 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           sync.onChange(elements, appState, files);
           autoNote?.onChange(appState);
           trackSelection(appState, elements);
+          trackNoteChip(appState, elements);
           rememberViewport(appState);
         }}
         onImagesInserted={(images) => {
+          softenImageCorners(images);
           if (autoNoteEnabled) autoNote?.onImagesInserted(images);
         }}
         UIOptions={{
@@ -305,11 +371,6 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         renderTopLeftUI={() => (
           <div className="et-board-title">
             <SidebarToggle />
-            <div className="et-board-title__text">
-              {project && <span className="et-board-title__project">{project.name}</span>}
-              <span className="et-board-title__name">{boardName}</span>
-            </div>
-            <SaveIndicator status={sync.status} />
           </div>
         )}
       >
@@ -349,19 +410,21 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           </Sidebar.Tabs>
         </Sidebar>
       </Excalidraw>
+      {noteChip && autoNote && (
+        <button
+          className="et-note-chip"
+          style={{ left: noteChip.x, top: noteChip.y }}
+          onClick={() => {
+            autoNote.addNoteBelow(noteChip.imageId);
+            setNoteChip(null);
+          }}
+        >
+          {PlusIcon} Altına not ekle
+        </button>
+      )}
+    </div>
+    <BoardTabs projectId={meta?.project_id} boardId={board.id} status={sync.status} />
     </div>
     </BoardContext.Provider>
   );
-}
-
-function SaveIndicator({ status }: { status: SaveStatus }) {
-  const text: Record<SaveStatus, string> = {
-    idle: "",
-    dirty: "Kaydedilmedi",
-    saving: "Kaydediliyor…",
-    saved: "Kaydedildi",
-    error: "Kaydedilemedi",
-  };
-  if (!text[status]) return null;
-  return <span className={"et-save is-" + status}>{text[status]}</span>;
 }

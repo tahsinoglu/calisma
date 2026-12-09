@@ -78,6 +78,14 @@ export class AutoNoteController {
     }
   }
 
+  /** "Altına not ekle": seçili görselin altına not kutusu aç (sonradan ekleme) */
+  addNoteBelow(imageId: string) {
+    this.queue = [imageId];
+    this.current = null;
+    this.wasEditing = false;
+    this.next();
+  }
+
   cancel() {
     this.queue = [];
     this.current = null;

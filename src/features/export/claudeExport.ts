@@ -188,7 +188,7 @@ export function buildMarkdown(input: ExportInput, withFiles: boolean): string {
   const L: string[] = [];
   L.push(`# ${projectName ? `${projectName} / ` : ""}${boardName}`);
   L.push("");
-  L.push(`_Ekip Tahtası'ndan dışa aktarıldı: ${fmtDate(new Date().toISOString())}_`);
+  L.push(`_musved'den dışa aktarıldı: ${fmtDate(new Date().toISOString())}_`);
   L.push("");
   if (withFiles) {
     L.push("## Bu klasörde neler var");

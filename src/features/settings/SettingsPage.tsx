@@ -1,3 +1,4 @@
+import { NotificationsCard } from "./NotificationsCard";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "../../app/PageHeader";
@@ -124,6 +125,8 @@ export function SettingsPage() {
             />
           </label>
         </section>
+
+        <NotificationsCard />
 
         <section className="et-card">
           <h2 className="et-card__title">Ekip</h2>

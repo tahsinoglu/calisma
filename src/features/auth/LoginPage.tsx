@@ -1,3 +1,4 @@
+import { Logo } from "../../ui/Logo";
 import { useState } from "react";
 import { errorText, supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
@@ -74,10 +75,9 @@ export function LoginPage() {
   return (
     <div className="et-auth">
       <div className="et-auth__card">
-        <div className="et-auth__logo" aria-hidden>
-          ✎
-        </div>
-        <h1 className="et-auth__title">Ekip Tahtası</h1>
+        <h1 className="et-auth__title">
+          <Logo className="et-auth__wordmark" />
+        </h1>
         {step === "email" ? (
           <form onSubmit={sendCode}>
             <p className="et-auth__text">E-posta adresinizi yazın, size bir giriş kodu gönderelim.</p>

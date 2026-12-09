@@ -98,7 +98,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     name,
     renderCustomStats,
     onPaste,
-    onImagesInserted, // EKIP-TAHTASI
+    onImagesInserted, // MUSVED
     detectScroll = true,
     handleKeyboardGlobally = false,
     onLibraryChange,
@@ -246,7 +246,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           renderCustomStats={renderCustomStats}
           UIOptions={UIOptions}
           onPaste={onPaste}
-          onImagesInserted={onImagesInserted} // EKIP-TAHTASI
+          onImagesInserted={onImagesInserted} // MUSVED
           detectScroll={detectScroll}
           handleKeyboardGlobally={handleKeyboardGlobally}
           onLibraryChange={onLibraryChange}

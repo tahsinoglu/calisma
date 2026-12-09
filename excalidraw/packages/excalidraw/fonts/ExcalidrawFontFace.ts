@@ -256,7 +256,7 @@ export class ExcalidrawFontFace {
       });
     }
 
-    // EKIP-TAHTASI: harici CDN (esm.sh) yedeği kaldırıldı; fontlar yalnızca
+    // MUSVED: harici CDN (esm.sh) yedeği kaldırıldı; fontlar yalnızca
     // kendi sunucumuzdan yüklenir. Varlık yolu tanımlı değilse kendi kökümüzü kullan.
     if (!urls.length && typeof window !== "undefined") {
       urls.push(new URL(assetUrl, window.location.origin + "/"));
