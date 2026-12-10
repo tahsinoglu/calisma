@@ -1973,7 +1973,7 @@ button.et-chip:hover {
 /* ───────────── Tuvaldeki görev kartı ───────────── */
 .et-ctasks {
   position: absolute;
-  z-index: 4;
+  z-index: 3; /* tuvalin (2) üstünde, Excalidraw araç çubuklarının (4) altında */
   width: 232px;
   padding: 8px 8px 6px;
   border-radius: 14px;
@@ -2080,7 +2080,7 @@ button.et-chip:hover {
   flex: none;
 }
 .et-task-chip {
-  z-index: 5;
+  z-index: 3;
 }
 @media (hover: none) {
   .et-ctasks__add input {
