@@ -106,14 +106,30 @@ def ikon_ici(u_renk, yay_renk, k=IKON):
     return u + f'<path d="{yay}" fill="{yay_renk}"/>'
 
 
+# Gradyan zemin: sol üstte açık mor, sağ altta derin mor (deneme sürümü)
+GRADYAN = ("#7c7cf0", MOR, "#4636b8")
+
+
+def zemin_dolgu(zemin, kimlik="g"):
+    """Düz renk ya da GRADYAN için (defs, fill) döndürür."""
+    if isinstance(zemin, tuple):
+        a, b, c = zemin
+        defs = (f'<defs><linearGradient id="{kimlik}" x1="0" y1="0" x2="1" y2="1">'
+                f'<stop offset="0" stop-color="{a}"/><stop offset=".5" stop-color="{b}"/>'
+                f'<stop offset="1" stop-color="{c}"/></linearGradient></defs>')
+        return defs, f"url(#{kimlik})"
+    return "", zemin
+
+
 def ikon(zemin, u_renk, yay_renk, kenar=False, rx=112, k=IKON, olcek=1.0):
+    defs, dolgu = zemin_dolgu(zemin)
     ken = (f'<rect x="4" y="4" width="504" height="504" rx="{rx - 4}" fill="none" '
            f'stroke="{KENAR}" stroke-width="8"/>') if kenar else ""
     ic = ikon_ici(u_renk, yay_renk, k)
     if olcek != 1.0:
         ic = f'<g transform="translate(256 256) scale({olcek}) translate(-256 -256)">{ic}</g>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
-            f'<rect width="512" height="512" rx="{rx}" fill="{zemin}"/>{ken}{ic}</svg>')
+            f'{defs}<rect width="512" height="512" rx="{rx}" fill="{dolgu}"/>{ken}{ic}</svg>')
 
 
 def ikon_grup(x, y, boy, zemin, u_renk, yay_renk):
@@ -160,14 +176,15 @@ def dosyalar():
         "musved-yazi-renkli-koyu-zemin": yazi_logo(y7, BEYAZ, MOR),
         "musved-yazi-beyaz": yazi_logo(y7, BEYAZ, BEYAZ),
         "musved-yazi-siyah": yazi_logo(y7, INK, INK),
-        "musved-yatay-renkli": yatay(y6, INK, INK, BEYAZ, MOR),
-        "musved-yatay-koyu-zemin": yatay(y6, BEYAZ, BEYAZ, INK, MOR),
-        "musved-dikey-renkli": dikey(y6, INK, INK, BEYAZ, MOR),
-        "musved-dikey-koyu-zemin": dikey(y6, BEYAZ, BEYAZ, INK, MOR),
+        "musved-yatay-renkli": yatay(y6, INK, MOR, BEYAZ, BEYAZ),
+        "musved-yatay-koyu-zemin": yatay(y6, BEYAZ, MOR, BEYAZ, BEYAZ),
+        "musved-dikey-renkli": dikey(y6, INK, MOR, BEYAZ, BEYAZ),
+        "musved-dikey-koyu-zemin": dikey(y6, BEYAZ, MOR, BEYAZ, BEYAZ),
+        "musved-ikon-mor": ikon(MOR, BEYAZ, BEYAZ),
+        "musved-ikon-gradyan": ikon(GRADYAN, BEYAZ, BEYAZ),
         "musved-ikon-koyu": ikon(INK, BEYAZ, MOR),
         "musved-ikon-acik": ikon(BEYAZ, INK, MOR, kenar=True),
-        "musved-ikon-mor": ikon(MOR, BEYAZ, BEYAZ),
-        "musved-ikon-kucuk": ikon(INK, BEYAZ, MOR, k=KUCUK),
+        "musved-ikon-kucuk": ikon(MOR, BEYAZ, BEYAZ, k=KUCUK),
     }
 
 
@@ -197,12 +214,12 @@ def yaz_hepsi(s):
         katman.append(Image.open(io.BytesIO(buf.getvalue())).convert("RGBA"))
     katman[2].save(os.path.join(fav, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)],
                    append_images=katman[:2])
-    ana = s["musved-ikon-koyu"]
+    ana = s["musved-ikon-mor"]
     open(os.path.join(fav, "icon.svg"), "w").write(ana)
     png_yaz(ana, os.path.join(fav, "icon-192.png"), 192, 192)
     png_yaz(ana, os.path.join(fav, "icon-512.png"), 512, 512)
-    png_yaz(ikon(INK, BEYAZ, MOR, rx=0), os.path.join(fav, "apple-touch-icon.png"), 180, 180)
-    maske = ikon(INK, BEYAZ, MOR, rx=0, olcek=0.8)
+    png_yaz(ikon(MOR, BEYAZ, BEYAZ, rx=0), os.path.join(fav, "apple-touch-icon.png"), 180, 180)
+    maske = ikon(MOR, BEYAZ, BEYAZ, rx=0, olcek=0.8)
     open(os.path.join(fav, "maskable.svg"), "w").write(maske)
     png_yaz(maske, os.path.join(fav, "maskable-512.png"), 512, 512)
 

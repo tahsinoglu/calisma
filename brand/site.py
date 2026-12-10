@@ -62,11 +62,10 @@ def acilis(y, w, h, koyu):
     lw, lh = y.sag - y.sol, y.alt - y.ust
     ls = gen / lw
     lx, ly = (w - gen) / 2, h - h * 0.07 - lh * ls
-    ust_kenar = 'stroke="#ffffff" stroke-opacity=".14" stroke-width="5"' if koyu else 'stroke="none"'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">'
             f'<rect width="{w}" height="{h}" fill="{zemin}"/>'
             f'<g transform="translate({ix:.1f} {iy:.1f}) scale({s:.4f})">'
-            f'<rect width="512" height="512" rx="112" fill="{INK}" {ust_kenar}/>{ikon_ici(BEYAZ, MOR)}</g>'
+            f'<rect width="512" height="512" rx="112" fill="{MOR}"/>{ikon_ici(BEYAZ, BEYAZ)}</g>'
             f'<g transform="translate({lx:.1f} {ly:.1f}) scale({ls:.5f}) translate({-y.sol:.1f} {-y.ust:.1f})">'
             f'{y.path(yazi)}<path d="{yazi_yayi(y)}" fill="{MOR}"/></g></svg>')
 
@@ -117,20 +116,20 @@ def main():
     y7 = uret.Yazi(700)
 
     # Sekme simgesi: 32 px altı için küçük boy çizim
-    kucuk = ikon(INK, BEYAZ, MOR, k=KUCUK)
+    kucuk = ikon(MOR, BEYAZ, BEYAZ, k=KUCUK)
     kaydet("favicon.svg", kucuk.encode())
     katman = [Image.open(io.BytesIO(png(kucuk, b))).convert("RGBA") for b in (16, 32, 48)]
     katman[2].save(os.path.join(PUB, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)],
                    append_images=katman[:2])
 
     # Uygulama ikonları
-    ana = ikon(INK, BEYAZ, MOR)
+    ana = ikon(MOR, BEYAZ, BEYAZ)
     for b in (192, 512):
         kaydet(f"icon-{b}.png", png(ana, b))
-    maske = ikon(INK, BEYAZ, MOR, rx=0, olcek=0.8)  # içerik %80 güvenli alanda
+    maske = ikon(MOR, BEYAZ, BEYAZ, rx=0, olcek=0.8)  # içerik %80 güvenli alanda
     for b in (192, 512):
         kaydet(f"maskable-{b}.png", png(maske, b))
-    kaydet("apple-touch-icon.png", png(ikon(INK, BEYAZ, MOR, rx=0), 180))
+    kaydet("apple-touch-icon.png", png(ikon(MOR, BEYAZ, BEYAZ, rx=0), 180))
     kaydet("monochrome-512.png", png(tek_renk(olcek=0.8), 512))
     kaydet("badge-96.png", png(tek_renk(olcek=1.15), 96))
 

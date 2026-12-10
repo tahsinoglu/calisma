@@ -1,7 +1,7 @@
 """musved logo kullanım kılavuzu (HTML, A4 yatay sayfalar). uret.py çağırır."""
 import os
 
-from uret import (BEYAZ, INK, KENAR, MOR, IKON, KUCUK, hilal, ikon, ikon_ici,
+from uret import (BEYAZ, GRADYAN, INK, KENAR, MOR, IKON, KUCUK, hilal, ikon, ikon_ici,
                   yazi_yay_olcu, yazi_logo)
 
 KOK = os.path.dirname(os.path.abspath(__file__))
@@ -58,11 +58,11 @@ def ikon_yapi_cizimi():
     cx = (k["sol"] + k["sag"]) / 2
     ust = k["yay_taban"] - k["yay_sehim"]
     alt = k["kavis"] + k["r"] + k["kal"] / 2
-    c = [f'<rect width="512" height="512" rx="112" fill="{INK}"/>', ikon_ici(BEYAZ, MOR)]
+    c = [f'<rect width="512" height="512" rx="112" fill="{MOR}"/>', ikon_ici(BEYAZ, BEYAZ)]
     cz = 'stroke-width="2" stroke-dasharray="6 6" fill="none"'
     for xx in (k["sol"], k["sag"]):
-        c.append(f'<line x1="{xx}" x2="{xx}" y1="{k["yay_taban"] - 20}" y2="{alt + 20}" stroke="#a5a5ff" {cz}/>')
-    c.append(f'<line x1="{cx}" x2="{cx}" y1="20" y2="492" stroke="#a5a5ff" stroke-width="2"/>')
+        c.append(f'<line x1="{xx}" x2="{xx}" y1="{k["yay_taban"] - 20}" y2="{alt + 20}" stroke="#ffffffaa" {cz}/>')
+    c.append(f'<line x1="{cx}" x2="{cx}" y1="20" y2="492" stroke="#ffffffaa" stroke-width="2"/>')
     c.append(f'<line x1="20" x2="492" y1="256" y2="256" stroke="#ffffff55" stroke-width="2"/>')
     for yy in (ust, alt):
         c.append(f'<line x1="40" x2="472" y1="{yy}" y2="{yy}" stroke="#ffffff66" {cz}/>')
@@ -192,7 +192,7 @@ def uret(y7, y6, s):
     # 04 İkon
     kucuk_karsilastirma = "".join(
         f'<div style="text-align:center"><div style="display:flex;gap:10px;align-items:flex-end;justify-content:center">'
-        f'{boy(s["musved-ikon-koyu"], f"{b}px")}{boy(s["musved-ikon-kucuk"], f"{b}px")}</div>'
+        f'{boy(s["musved-ikon-mor"], f"{b}px")}{boy(s["musved-ikon-kucuk"], f"{b}px")}</div>'
         f'<div class="etiket">{b} px</div></div>' for b in (32, 24, 16))
     S.append(sayfa(4, "Uygulama ikonu", f"""
 <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:12mm;flex:1;min-height:0">
@@ -201,20 +201,39 @@ def uret(y7, y6, s):
 <div><h3>Yapı</h3><p>Yazı logosundaki kurallar ikonda da geçerlidir: yay U'nun ortasına ortalanır, uçları sapların orta çizgisine oturur. U ve yay birlikte tuvalin tam ortasındadır.</p></div>
 <div><h3>Köşe ve çizgi</h3><p>Köşe yarıçapı kenarın %22'sidir (512 tuvalde 112). U'nun çizgi kalınlığı kenarın %10,5'i, uçları yuvarlaktır.</p></div>
 <div style="display:flex;gap:14px;align-items:flex-end;margin-top:4px">
-{boy(s["musved-ikon-koyu"], "64px")}{boy(s["musved-ikon-acik"], "64px")}{boy(s["musved-ikon-mor"], "64px")}</div>
-<p class="etiket" style="margin-top:0">Koyu (varsayılan) · Açık · Mor</p>
+{boy(s["musved-ikon-mor"], "64px")}{boy(s["musved-ikon-koyu"], "64px")}{boy(s["musved-ikon-acik"], "64px")}</div>
+<p class="etiket" style="margin-top:0">Mor (varsayılan: tarayıcı, uygulama, açılış ekranı) · Koyu · Açık</p>
 <div><h3>Küçük boy</h3><p>32 px ve altında küçük boy çizimi kullanılır: U ve yay kalınlaşır, yapı aynı kalır. Sekme simgesi (favicon) budur.</p></div>
 <div style="display:flex;gap:28px;align-items:flex-end">{kucuk_karsilastirma}</div>
 <p class="etiket" style="margin-top:0">Her çiftte solda standart, sağda küçük boy çizimi.</p>
 </div></div>"""))
 
+    # 04b Mor ikon ve gradyan denemesi
+    def ana_ekran(z):
+        hucre = "".join(f'<div style="width:46px;height:46px;border-radius:11px;background:rgba(255,255,255,.22)"></div>' for _ in range(3))
+        return (f'<div style="width:220px;height:300px;border-radius:30px;background:{z};padding:26px 22px;'
+                f'display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;align-content:start;justify-items:center">'
+                f'{hucre}<div style="text-align:center">{boy(s["musved-ikon-mor"], "46px")}'
+                f'<div style="font-size:9px;color:#fff;margin-top:4px">musved</div></div>{hucre}</div>')
+    S.append(sayfa(5, "Mor ikon ve gradyan", f"""
+<div style="display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:10mm;flex:1;min-height:0;align-items:center">
+<div style="text-align:center">{boy(s["musved-ikon-mor"], "58mm", stil="margin:0 auto")}<h3 style="margin-top:14px">Ana ikon · Mor</h3>
+<p>Tarayıcı sekmesi, ana ekran, uygulama ve açılış ekranında her yerde bu kullanılır. U ve yay beyazdır.</p></div>
+<div style="text-align:center">{boy(s["musved-ikon-gradyan"], "58mm", stil="margin:0 auto")}<h3 style="margin-top:14px">Gradyan · deneme</h3>
+<p>Sol üstte açık mor, sağ altta derin mor. Sunum, sosyal medya ve tanıtım görsellerinde; 64 px altında düz mor tercih edilir.</p></div>
+<div style="display:flex;flex-direction:column;gap:14px;align-items:center">
+<div style="display:flex;gap:14px">{ana_ekran("linear-gradient(160deg,#ffd6a5,#f7a7c6 50%,#a6b8ff)")}{ana_ekran("linear-gradient(160deg,#1d1d2b,#2b2140)")}</div>
+<p class="etiket">Açık ve koyu duvar kâğıdında ana ekran görünümü.</p>
+<div style="display:flex;gap:6px;font-size:11px">{"".join(f'<span class="kod" style="padding:4px 8px;border-radius:6px;background:{c};color:#fff">{c}</span>' for c in GRADYAN)}</div>
+</div></div>"""))
+
     # 05 Sürümler
-    S.append(sayfa(5, "Logo sürümleri", f"""
+    S.append(sayfa(6, "Logo sürümleri", f"""
 <div class="izgara" style="grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr">
 <div class="kart" style="flex-direction:column;gap:10px">{boy(s["musved-yazi-renkli"], "58px")}</div>
 <div class="kart">{boy(s["musved-dikey-renkli"], "104px")}</div>
 <div class="kart">{boy(s["musved-yatay-renkli"], "60px")}</div>
-<div class="kart">{boy(s["musved-ikon-koyu"], "86px")}</div>
+<div class="kart">{boy(s["musved-ikon-mor"], "86px")}</div>
 </div>
 <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:5mm;margin-top:5mm">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm">
@@ -227,7 +246,7 @@ def uret(y7, y6, s):
 <p style="margin-top:4mm">Yatay ve dikey yerleşimlerde yazı Outfit SemiBold'dur ve yay yoktur: yay ikonda bulunduğu için iki kez tekrarlanmaz.</p>"""))
 
     # 06 Koruma alanı ve minimum boyut
-    S.append(sayfa(6, "Koruma alanı ve minimum boyut", f"""
+    S.append(sayfa(7, "Koruma alanı ve minimum boyut", f"""
 <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:12mm;flex:1;min-height:0">
 <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
 <div class="kart" style="background:#fff;border:1px solid #ececf0;padding:8mm">{boy(koruma_cizimi(s, y7), w="100%")}</div>
@@ -249,7 +268,7 @@ def uret(y7, y6, s):
                 f'<div style="background:{zemin};height:44mm;padding:14px;color:{yazi};display:flex;align-items:flex-end;font-weight:600;font-size:16px">{ad}</div>'
                 f'<div style="padding:12px 14px;display:grid;gap:3px;background:#fff">'
                 f'<span class="kod">HEX {hexd}</span><span class="kod">RGB {rgb}</span><span class="kod">CMYK {cmyk}</span></div></div>')
-    S.append(sayfa(7, "Renkler ve yazı karakteri", f"""
+    S.append(sayfa(8, "Renkler ve yazı karakteri", f"""
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5mm">
 {renk("Mürekkep", "#1C1C1E", "28 28 30", "7 7 0 88", INK, "#fff")}
 {renk("Yay moru", "#5B5BD5", "91 91 213", "57 57 0 16", MOR, "#fff")}
@@ -268,7 +287,7 @@ def uret(y7, y6, s):
         k = f"border:1px solid {KENAR};" if kenar else ""
         return (f'<div><div class="kart" style="background:{z};height:44mm;{k}">{logo}</div>'
                 f'<div style="display:flex;gap:8px;align-items:center;margin-top:8px">{tik_isareti()}<span class="etiket" style="margin:0">{ad}</span></div></div>')
-    S.append(sayfa(8, "Zemin kullanımı", f"""
+    S.append(sayfa(9, "Zemin kullanımı", f"""
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6mm">
 {zemin("#fff", boy(s["musved-yazi-renkli"], "40px"), "Beyaz zeminde renkli logo (varsayılan)", True)}
 {zemin(ACIK_GRI, boy(s["musved-yazi-renkli"], "40px"), "Açık gri zeminde renkli logo")}
@@ -277,14 +296,14 @@ def uret(y7, y6, s):
 {zemin("#fff", boy(s["musved-yazi-siyah"], "40px"), "Tek renk baskı: siyah", True)}
 {zemin("linear-gradient(135deg,#2b2b48,#5a3c6e 55%,#2c4a5e)", boy(s["musved-yazi-beyaz"], "40px"), "Fotoğraf ya da karışık zeminde beyaz")}
 </div>
-<p style="margin-top:6mm">Mor yay yalnızca beyaz, açık gri ve mürekkep zeminlerde kullanılır. Diğer tüm renkli ya da karışık zeminlerde logo tek renk (beyaz ya da siyah) kullanılır.</p>"""))
+<p style="margin-top:6mm">Mor yay yalnızca beyaz, açık gri ve mürekkep zeminlerde kullanılır. İkon ise her zeminde mor kutusuyla kullanılabilir. Diğer tüm renkli ya da karışık zeminlerde logo tek renk (beyaz ya da siyah) kullanılır.</p>"""))
 
     # 09 Yanlış kullanım
     kartlar = "".join(
         f'<div><div class="kart" style="background:{z};height:42mm;{"border:1px solid " + KENAR if z == "#fff" else ""};overflow:hidden">{g}</div>'
         f'<div style="display:flex;gap:8px;align-items:center;margin-top:7px">{x_isareti()}<span class="etiket" style="margin:0">{m}</span></div></div>'
         for m, g, z in yanlis_ornekler(s, y7))
-    S.append(sayfa(9, "Yanlış kullanımlar", f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6mm 5mm">{kartlar}</div>'))
+    S.append(sayfa(10, "Yanlış kullanımlar", f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6mm 5mm">{kartlar}</div>'))
 
     # 10 Dosyalar
     satirlar = [
@@ -293,18 +312,20 @@ def uret(y7, y6, s):
         ("svg/musved-yazi-beyaz.svg<br>svg/musved-yazi-siyah.svg", "Tek renk: mor, renkli ve fotoğraflı zeminler, baskı."),
         ("svg/musved-yatay-*.svg", "İkon + yazı yan yana. Açık ve koyu zemin."),
         ("svg/musved-dikey-*.svg", "İkon + yazı alt alta. Açık ve koyu zemin."),
-        ("svg/musved-ikon-koyu.svg<br>svg/musved-ikon-acik.svg<br>svg/musved-ikon-mor.svg", "Uygulama ikonu (köşeleri yuvarlatılmış)."),
+        ("svg/musved-ikon-mor.svg", "Ana ikon: mor zemin, beyaz U ve yay. Sekme, uygulama, açılış ekranı."),
+        ("svg/musved-ikon-gradyan.svg", "Deneme: gradyan zeminli ikon (sunum, sosyal medya)."),
+        ("svg/musved-ikon-koyu.svg<br>svg/musved-ikon-acik.svg", "Yardımcı ikonlar: koyu ve açık zemin."),
         ("svg/musved-ikon-kucuk.svg", "32 px ve altı için ikon."),
         ("png/*.png", "Aynı dosyaların şeffaf zeminli PNG'leri (2000 px, ikon 1024 px)."),
         ("favicon/", "favicon.ico, favicon.svg, icon-192/512, apple-touch-icon, maskable."),
     ]
     tablo = "".join(f'<tr><td class="kod">{a}</td><td>{b}</td></tr>' for a, b in satirlar)
-    S.append(sayfa(10, "Dosyalar", f"""
+    S.append(sayfa(11, "Dosyalar", f"""
 <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:12mm">
 <table><col style="width:58%"><tr><th>Dosya (brand/logo/)</th><th>Ne zaman</th></tr>{tablo}</table>
 <div style="display:flex;flex-direction:column;gap:14px">
 <p><b>Önce SVG.</b> Web, sunum ve baskıda SVG kullanın; her boyutta keskindir. PNG yalnız SVG kabul etmeyen yerler içindir.</p>
-<p><b>Kırpmayın, yeniden çizmeyin.</b> Dosyalarda koruma alanı yoktur; boşluğu yerleştirirken siz bırakın (sayfa 06).</p>
+<p><b>Kırpmayın, yeniden çizmeyin.</b> Dosyalarda koruma alanı yoktur; boşluğu yerleştirirken siz bırakın (sayfa 07).</p>
 <p><b>Yeniden üretmek.</b> Tüm dosyalar ve bu kılavuz <span class="kod">brand/uret.py</span> ile üretilir. Ölçü değişikliği oradan yapılır, dosyalar elle düzenlenmez.</p>
 <div style="margin-top:8mm">{boy(s["musved-yatay-renkli"], "40px")}</div>
 </div></div>"""))
