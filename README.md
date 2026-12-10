@@ -56,6 +56,8 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
   - `..._canli_cizim.sql`: canlı çizim kanalları için Realtime yetkisi (`board:<tahta-id>` kanalına yalnızca o tahtanın ekibi)
   - `..._proje_uyeleri.sql`: **proje düzeyinde erişim** (bkz. 12). `project_members` tablosu, `can_access_project`,
     `can_access_board`; projeler, tahtalar, notlar, görevler, görseller ve canlı kanallar bu kurala bağlandı.
+  - `..._proje_gorevleri_bugun.sql`: görevlere `project_id` (tahtadan doldurulur) ve `focus_seconds`;
+    kişisel **Bugün** listesi (`my_day`, yalnızca sahibi görür); `add_focus_time()` (bkz. 13).
 - **Kayıt ve giriş:** e-posta + şifre. Kayıtta ve "Şifremi unuttum"da önce e-postaya giden 6 haneli kodla adres
   doğrulanır, sonra şifre belirlenir (kimse başkasının e-postasına önceden şifre koyamaz). "E-posta koduyla gir"
   yedek olarak durur. Oturum çıkış yapılana kadar açık kalır (`sessions_timebox = 0`, `sessions_inactivity_timeout = 0`).
@@ -194,3 +196,18 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
   (Tahtalar · Görevler · Ayarlar), tahtada sol üstte geri düğmesi. Çıkış: Ayarlar'ın en altı.
 - **İkon:** her yerde mor zemin + beyaz logo (`brand/site.py`, `brand/uret.py`); kılavuzda gradyan ikon denemesi
   (sayfa 05). Yeniden üretmek: `python3 brand/uret.py && node brand/kilavuz/pdf.cjs && python3 brand/site.py`.
+
+### 13. Bugün, odak modu, proje bazlı görevler
+- **Proje bazlı görevler:** Görevler sayfasında üstteki kutuya yaz, altındaki etiketlerle Proje / Kişi / Tarih /
+  Bugün seç (son seçilen proje hatırlanır, `et.lastTaskProject`). Liste varsayılan olarak projelere göre gruplanır;
+  her grubun altında "+ Yeni görev" satırı o projeye ekler. Görev ayrıntısında Proje seçilir, Tahta o projenin
+  tahtalarıyla sınırlıdır. Görünümler: Bugün · Görevlerim · Tümü.
+- **Bugün listesi:** görev satırındaki ☀ düğmesi görevi kişisel günlük listene ekler (kenar çubuğunda "Bugün").
+  Üstte tarih, "x/y bitti" çubuğu; altında tarihi bugün ya da geçmiş görevlerin önerileri ve bitenler.
+- **Odak modu** (`src/features/focus/Focus.tsx`): ▷ düğmesi ya da "Odaklan" tam ekran sayaç açar
+  (15/25/50 dk ya da serbest). "Bitti" görevi kapatır, süreyi göreve ekler, kutlar ve sıradakini önerir.
+  Küçültünce sağ altta küçük bir hap olarak sürer; sayfa yenilense de kaldığı yerden devam eder (`et.focus`).
+- **Kutlama:** görev bitince konfeti (+ telefonda titreşim); "hareketi azalt" açıksa yalnızca küçük bir halka.
+- **Bildirim düzeltmesi** (`src/lib/push.ts`): servis çalışanı hazır olmadan abone olma yarışı giderildi, eski
+  anahtarlı abonelik yenilenir, hatalar Türkçe ve nedeniyle gösterilir (Brave, gizli pencere vb.),
+  "Deneme gönder" önce aboneliği tazeler.

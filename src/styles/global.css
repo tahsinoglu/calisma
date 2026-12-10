@@ -2282,3 +2282,566 @@ button.et-chip:hover {
 .et-center {
   text-align: center;
 }
+
+/* Kutlama */
+.et-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  overflow: hidden;
+}
+.et-confetti__p {
+  position: absolute;
+  width: 7px;
+  height: 10px;
+  border-radius: 2px;
+  animation: et-confetti 1100ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+@keyframes et-confetti {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 120px)) rotate(var(--r)) scale(1);
+    opacity: 0;
+  }
+}
+.et-confetti__ring {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 3px solid var(--success);
+  border-radius: 50%;
+  animation: et-ring 600ms ease-out forwards;
+}
+@keyframes et-ring {
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* ───────────── Odak modu ───────────── */
+.et-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  padding: calc(16px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
+  background: radial-gradient(120% 80% at 50% 0%, var(--primary-light), var(--bg) 60%);
+  animation: et-focus-in 320ms var(--ease);
+}
+@keyframes et-focus-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+.et-focus__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.et-focus__label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.et-focus__close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-low);
+  color: var(--text);
+  cursor: pointer;
+}
+.et-focus__close svg {
+  width: 18px;
+  height: 18px;
+}
+.et-focus__center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+.et-focus__where {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.et-focus__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 5vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.et-focus__ring {
+  position: relative;
+  width: min(280px, 70vw);
+  aspect-ratio: 1;
+}
+.et-focus__ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.et-focus__track {
+  fill: none;
+  stroke: var(--surface-low);
+  stroke-width: 10;
+}
+.et-focus__progress {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.et-focus__ring.is-over .et-focus__progress {
+  stroke: var(--success);
+}
+.et-focus__time {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(44px, 12vw, 64px);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.et-focus__time span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.et-focus__goals {
+  margin: 0;
+}
+.et-focus__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.et-focus__primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px -8px var(--primary);
+  transition: transform 120ms var(--ease);
+}
+.et-focus__primary:active,
+.et-focus__ghost:active {
+  transform: scale(0.97);
+}
+.et-focus__check svg {
+  width: 20px;
+  height: 20px;
+}
+.et-focus__ghost {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface-low);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.et-focus__ghost--lg {
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 26px;
+  font-size: 17px;
+}
+.et-focus__link {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+}
+.et-focus__party {
+  font-size: 72px;
+  animation: et-pop 600ms var(--ease);
+}
+@keyframes et-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+.et-focus-pill {
+  position: fixed;
+  z-index: 800;
+  right: 16px;
+  bottom: calc(16px + var(--safe-bottom));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-pop);
+  animation: et-ctasks-in 240ms var(--ease);
+}
+body:has(.et-tabbar) .et-focus-pill {
+  bottom: calc(72px + var(--safe-bottom));
+}
+body:has(.board-page) .et-focus-pill {
+  bottom: calc(96px + var(--safe-bottom));
+}
+.et-focus-pill__main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.et-focus-pill__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.et-focus-pill__dot.is-running {
+  background: var(--primary);
+  animation: et-pulse 1.6s ease-in-out infinite;
+}
+@keyframes et-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.et-focus-pill__title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.et-focus-pill__time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.et-focus-pill.is-over .et-focus-pill__time {
+  color: var(--success);
+  font-weight: 600;
+}
+.et-focus-pill__btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-low);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+}
+.et-focus-pill__btn.is-done {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.et-focus-pill__btn svg {
+  width: 16px;
+  height: 16px;
+}
+.et-task__tools {
+  display: flex;
+  flex: none;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.et-task:hover .et-task__tools,
+.et-task:focus-within .et-task__tools,
+.et-task__tools:has(.is-on) {
+  opacity: 1;
+}
+@media (hover: none) {
+  .et-task__tools {
+    opacity: 1;
+  }
+}
+.et-task__tools .is-on {
+  color: #f59f00;
+}
+.et-task__focus {
+  font-size: 11px;
+  color: var(--muted);
+}
+.et-task.is-focusing {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+/* ───────────── Görevler sayfası: ekleme kutusu, Bugün, proje grupları ───────────── */
+.et-tasks-page .et-seg {
+  margin-bottom: 0;
+}
+.et-composer {
+  max-width: 860px;
+  margin-bottom: 22px;
+  padding: 6px 10px 10px;
+  border-radius: 14px;
+  background: var(--island);
+  box-shadow: var(--shadow-island);
+}
+.et-composer__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.et-composer__row .et-quick-add__plus {
+  left: 4px;
+}
+.et-composer__input {
+  flex: 1;
+  height: 42px;
+  padding: 0 8px 0 32px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+.et-composer__props {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 28px;
+}
+.et-prop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 220px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+.et-prop:hover {
+  background: var(--surface-mid);
+}
+.et-prop.is-set {
+  color: var(--text);
+  border-color: transparent;
+  background: var(--surface-high);
+}
+.et-prop.is-sun .et-prop__icon {
+  color: #f59f00;
+}
+.et-prop__icon {
+  display: grid;
+}
+.et-prop__icon svg {
+  width: 14px;
+  height: 14px;
+}
+/* Görünmez yerel seçici: tıklama doğrudan sistemin listesini açar (telefonda da) */
+.et-prop select,
+.et-prop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.et-prop input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.et-today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 860px;
+  margin-bottom: 16px;
+}
+.et-today > div {
+  flex: 1;
+  min-width: 0;
+}
+.et-today__date {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-transform: capitalize;
+}
+.et-today__progress {
+  margin: 2px 0 8px;
+  color: var(--muted);
+}
+.et-today__bar {
+  height: 6px;
+  max-width: 320px;
+  border-radius: 3px;
+  background: var(--surface-low);
+  overflow: hidden;
+}
+.et-today__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--success);
+  transition: width 400ms var(--ease);
+}
+.et-today__go {
+  flex: none;
+  height: 46px;
+  padding: 0 22px;
+  font-size: 16px;
+}
+.et-tasks-page .et-card--list,
+.et-tasks-page .et-task-group {
+  max-width: 860px;
+}
+.et-task-group__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.et-task-group__icon svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+.et-inline-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.et-inline-add:hover {
+  background: var(--surface-mid);
+  color: var(--text);
+}
+.et-inline-add.is-editing {
+  cursor: text;
+}
+.et-inline-add input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+@media (min-width: 768px) {
+  .et-inline-add input {
+    font-size: 14px;
+  }
+}
+.et-inline-add__plus {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  color: var(--primary);
+}
+.et-inline-add__plus svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 767px) {
+  .et-today {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .et-today__go {
+    justify-content: center;
+  }
+  .et-composer__props {
+    padding-left: 0;
+  }
+}

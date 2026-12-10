@@ -133,3 +133,11 @@ export const locateIcon = createIcon(
 
 // tabler: chevron-left (iOS geri)
 export const backIcon = createIcon(g(["M15 6l-6 6l6 6"]), { ...tabler, strokeWidth: 2 });
+
+// tabler: sun (Bugün)
+export const sunIcon = createIcon(
+  g(["M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", "M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"]),
+  tabler,
+);
+// tabler: player-play (Odaklan)
+export const playIcon = createIcon(g(["M7 4v16l13 -8z"]), tabler);

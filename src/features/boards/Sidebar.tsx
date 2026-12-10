@@ -29,6 +29,7 @@ import {
   tasksIcon,
   unarchiveIcon,
   usersIcon,
+  sunIcon,
 } from "../../ui/icons";
 import { ProjectShareDialog } from "../workspace/ProjectShareDialog";
 
@@ -189,6 +190,10 @@ export function Sidebar({
 
       {!mobile && (
         <div className="et-sidebar__nav">
+          <NavLink to="/gorevler?v=bugun" className="et-sidebar__link">
+            <span className="et-row__icon">{sunIcon}</span>
+            <span>Bugün</span>
+          </NavLink>
           <NavLink to="/gorevler" className="et-sidebar__link">
             <span className="et-row__icon">{tasksIcon}</span>
             <span>Görevler</span>

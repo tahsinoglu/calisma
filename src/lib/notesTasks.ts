@@ -30,8 +30,10 @@ export interface Task {
   reminded_at: string | null;
   status: TaskStatus;
   board_id: string | null;
+  project_id: string | null;
   element_id: string | null;
   completed_at: string | null;
+  focus_seconds: number;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -95,7 +97,9 @@ export function useNoteMutations() {
   };
 }
 
-export type TaskInput = Partial<Omit<Task, "id" | "created_at" | "updated_at" | "completed_at" | "created_by" | "reminded_at">>;
+export type TaskInput = Partial<
+  Omit<Task, "id" | "created_at" | "updated_at" | "completed_at" | "created_by" | "reminded_at" | "focus_seconds">
+>;
 
 export function useTaskMutations() {
   const qc = useQueryClient();
@@ -121,4 +125,60 @@ export function useTaskMutations() {
       onSettled: done,
     }),
   };
+}
+
+// ───────────── Bugün (kişisel liste) ─────────────
+export interface MyDayItem {
+  task_id: string;
+  day: string;
+  position: number;
+}
+
+/** Yerel tarih (YYYY-AA-GG) */
+export const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** Bugün listemdeki görevler (yalnız bugünün tarihi) */
+export function useMyDay() {
+  return useQuery({
+    queryKey: ["myDay", todayStr()],
+    queryFn: () =>
+      check<MyDayItem[]>(
+        supabase.from("my_day").select("task_id, day, position").eq("day", todayStr()).order("position"),
+      ),
+  });
+}
+
+export function useMyDayMutations() {
+  const qc = useQueryClient();
+  const key = ["myDay", todayStr()];
+  const done = () => qc.invalidateQueries({ queryKey: ["myDay"] });
+  return {
+    add: useMutation({
+      mutationFn: (taskId: string) =>
+        check(
+          supabase
+            .from("my_day")
+            .upsert({ task_id: taskId, day: todayStr(), position: Date.now() / 1000 }, { onConflict: "user_id,task_id" }),
+        ),
+      onMutate: (taskId) =>
+        qc.setQueryData<MyDayItem[]>(key, (old) => [
+          ...(old ?? []).filter((i) => i.task_id !== taskId),
+          { task_id: taskId, day: todayStr(), position: Date.now() / 1000 },
+        ]),
+      onSettled: done,
+    }),
+    remove: useMutation({
+      mutationFn: (taskId: string) => check(supabase.from("my_day").delete().eq("task_id", taskId)),
+      onMutate: (taskId) => qc.setQueryData<MyDayItem[]>(key, (old) => old?.filter((i) => i.task_id !== taskId)),
+      onSettled: done,
+    }),
+  };
+}
+
+export async function addFocusTime(taskId: string, seconds: number) {
+  if (seconds < 5) return;
+  await supabase.rpc("add_focus_time", { p_task: taskId, p_seconds: Math.round(seconds) });
 }

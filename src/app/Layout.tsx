@@ -6,6 +6,7 @@ import { SearchDialog } from "../features/search/SearchDialog";
 import { isModKey } from "../lib/platform";
 import { useIsPhone } from "../lib/useIsPhone";
 import { TabBar } from "./TabBar";
+import { FocusProvider } from "../features/focus/Focus";
 
 const SIDEBAR_KEY = "et.sidebarOpen";
 const isNarrow = () => window.matchMedia("(max-width: 767px)").matches;
@@ -81,6 +82,7 @@ export function Layout() {
 
   return (
     <ShellContext.Provider value={{ sidebarOpen, toggleSidebar, openSearch }}>
+      <FocusProvider>
       <div
         className={
           "et-shell" + (sidebarOpen && !mobileHome ? " is-sidebar-open" : "") + (tabBar ? " has-tabbar" : "")
@@ -102,6 +104,7 @@ export function Layout() {
         {tabBar && <TabBar />}
       </div>
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
+      </FocusProvider>
     </ShellContext.Provider>
   );
 }

@@ -5,6 +5,7 @@ import { errorText } from "../../lib/supabase";
 import { formatDate, isOverdue } from "../../lib/dates";
 import { toast } from "../../ui/toast";
 import { PlusIcon, checkIcon } from "../../ui/icons";
+import { celebrateFrom } from "../../ui/celebrate";
 import { useBoard } from "../boards/boardContext";
 import { TaskDialog } from "./TaskDialog";
 
@@ -183,7 +184,10 @@ function TaskCard({
               role="checkbox"
               aria-checked={isDone}
               aria-label={isDone ? "Yapılacak olarak işaretle" : "Bitti olarak işaretle"}
-              onClick={() => mut.update.mutate({ id: t.id, status: isDone ? "todo" : "done" })}
+              onClick={(e) => {
+                if (!isDone) celebrateFrom(e);
+                mut.update.mutate({ id: t.id, status: isDone ? "todo" : "done" });
+              }}
             >
               {isDone && checkIcon}
             </button>

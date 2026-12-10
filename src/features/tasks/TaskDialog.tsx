@@ -41,6 +41,9 @@ export function TaskDialog({
   const [remind, setRemind] = useState(toLocalInput(base.remind_at));
   const [status, setStatus] = useState<TaskStatus>(base.status ?? "todo");
   const [boardId, setBoardId] = useState(base.board_id ?? "");
+  const [projectId, setProjectId] = useState(
+    base.project_id ?? boards.data?.find((b) => b.id === base.board_id)?.project_id ?? "",
+  );
   const [elementId, setElementId] = useState<string | null>(base.element_id ?? null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -60,6 +63,7 @@ export function TaskDialog({
       remind_at: remindIso,
       status,
       board_id: boardId || null,
+      project_id: (boardId ? boards.data?.find((b) => b.id === boardId)?.project_id : projectId) || null,
       // tahta değişirse öğe bağlantısı geçersiz olur
       element_id: boardId && boardId === base.board_id ? elementId : null,
     };
@@ -147,22 +151,42 @@ export function TaskDialog({
             </select>
           </label>
           <label className="et-field">
+            <span className="et-field__label">Proje</span>
+            <select
+              className="et-input"
+              value={projectId}
+              onChange={(e) => {
+                setProjectId(e.target.value);
+                // tahta başka projedeyse bağlantıyı kaldır
+                if (boards.data?.find((b) => b.id === boardId)?.project_id !== e.target.value) setBoardId("");
+              }}
+            >
+              <option value="">— Projesiz (ekip geneli) —</option>
+              {(projects.data ?? [])
+                .filter((p) => !p.archived_at || p.id === projectId)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="et-field">
             <span className="et-field__label">Tahta</span>
-            <select className="et-input" value={boardId} onChange={(e) => setBoardId(e.target.value)}>
-              <option value="">— Tahtasız —</option>
-              {(projects.data ?? []).map((p) => {
-                const bs = activeBoards.filter((b) => b.project_id === p.id);
-                if (!bs.length) return null;
-                return (
-                  <optgroup key={p.id} label={p.name}>
-                    {bs.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                );
-              })}
+            <select
+              className="et-input"
+              value={boardId}
+              disabled={!projectId}
+              onChange={(e) => setBoardId(e.target.value)}
+            >
+              <option value="">{projectId ? "— Tahtasız —" : "Önce proje seçin"}</option>
+              {activeBoards
+                .filter((b) => b.project_id === projectId)
+                .map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
             </select>
           </label>
           <label className="et-field">
