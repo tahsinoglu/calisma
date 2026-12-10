@@ -1813,3 +1813,65 @@ button.et-chip:hover {
 .et-auth__back:hover {
   color: var(--text);
 }
+
+/* Giriş / kayıt */
+.et-auth__heading {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.et-auth form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.et-auth form .et-btn--block {
+  margin-top: 2px;
+}
+.et-auth__links {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.et-auth__switch {
+  margin: 6px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.et-auth__show {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.et-link {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--primary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.et-link:hover {
+  text-decoration: underline;
+}
+.et-link--strong {
+  font-weight: 600;
+}
+.et-pw-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.et-pw-form .et-field {
+  min-width: 180px;
+}

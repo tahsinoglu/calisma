@@ -9,7 +9,12 @@ interface AuthState {
   /** Kişinin profili (kayıt olunca otomatik oluşur) */
   profile: Profile | null;
   refreshProfile: () => Promise<void>;
+  /** Kayıt ya da "Şifremi unuttum" kodla doğrulandıktan sonra şifre belirleme ekranı gösterilir */
+  mustSetPassword: boolean;
+  setMustSetPassword: (v: boolean) => void;
 }
+
+const SET_PW_KEY = "et.setPassword";
 
 const AuthContext = createContext<AuthState | null>(null);
 
@@ -17,6 +22,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mustSetPassword, setMustSetPasswordState] = useState(() => localStorage.getItem(SET_PW_KEY) === "1");
+  const setMustSetPassword = (v: boolean) => {
+    if (v) localStorage.setItem(SET_PW_KEY, "1");
+    else localStorage.removeItem(SET_PW_KEY);
+    setMustSetPasswordState(v);
+  };
   const qc = useQueryClient();
 
   const loadProfile = async (s: Session | null) => {
@@ -39,7 +50,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       // Başka hesapla girilirse önceki hesabın verisi görünmesin
-      if (event === "SIGNED_OUT") qc.clear();
+      if (event === "SIGNED_OUT") {
+        qc.clear();
+        setMustSetPassword(false);
+      }
+      if (event === "PASSWORD_RECOVERY") setMustSetPassword(true);
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         // Supabase önerisi: dinleyici içinde await etme, bir sonraki tura bırak
         setTimeout(() => loadProfile(s).finally(() => setLoading(false)), 0);
@@ -53,7 +68,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ loading, session, profile, refreshProfile: () => loadProfile(session) }}>
+    <AuthContext.Provider value={{
+        loading,
+        session,
+        profile,
+        refreshProfile: () => loadProfile(session),
+        mustSetPassword,
+        setMustSetPassword,
+      }}>
       {children}
     </AuthContext.Provider>
   );

@@ -9,6 +9,7 @@ import { useMember } from "../../lib/workspace";
 import { WorkspaceCard } from "../workspace/WorkspaceCard";
 import { useUpdateSettings, useUserSettings } from "../../lib/settings";
 import { toast } from "../../ui/toast";
+import { PasswordCard } from "./PasswordCard";
 
 export function SettingsPage() {
   const me = useMember();
@@ -46,6 +47,8 @@ export function SettingsPage() {
           </form>
           <p className="et-muted">{me.email}</p>
         </section>
+
+        <PasswordCard />
 
         <section className="et-card">
           <h2 className="et-card__title">Tahta</h2>

@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "../lib/auth";
 import { useMyWorkspaces, WorkspaceProvider } from "../lib/workspace";
 import { NoWorkspacePage } from "../features/workspace/NoWorkspacePage";
 import { LoginPage } from "../features/auth/LoginPage";
+import { SetPasswordPage } from "../features/auth/SetPasswordPage";
 import { BoardPage } from "../features/boards/BoardPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { TasksPage } from "../features/tasks/TasksPage";
@@ -34,12 +35,13 @@ export function App() {
 
 /** Giriş yapılmamışsa giriş ekranı; ekibi yoksa ekip kurma ekranı; değilse uygulama. */
 function Gate() {
-  const { loading, session, profile } = useAuth();
+  const { loading, session, profile, mustSetPassword } = useAuth();
   // Profil ve ekip listesi aynı anda istenir (açılışı hızlandırır)
   const workspaces = useMyWorkspaces(session?.user.id);
   if (loading || (session && workspaces.isLoading)) return <Splash />;
   if (!session) return <PublicRoutes />;
   if (!profile) return <LoginPage />;
+  if (mustSetPassword) return <SetPasswordPage />;
   const list = workspaces.data ?? [];
   if (!list.length) return <NoWorkspacePage onCreated={() => workspaces.refetch()} />;
   return (
