@@ -54,7 +54,12 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
   - `..._bildirim_dongusu.sql`: hata düzeltmesi — kuyruk tetikleyicisi boş insert'lerde de push-tick'i çağırıp sonsuz
     döngü yaratıyordu (veritabanını yavaşlattı). Artık yalnızca gerçekten yeni bildirim eklenince tetiklenir.
   - `..._canli_cizim.sql`: canlı çizim kanalları için Realtime yetkisi (`board:<tahta-id>` kanalına yalnızca o tahtanın ekibi)
-- **Kayıt:** ayrı bir kurulum gerekmez. Giriş ekranına e-posta yazan herkes kod alır; hesabı yoksa açılır.
+  - `..._proje_uyeleri.sql`: **proje düzeyinde erişim** (bkz. 12). `project_members` tablosu, `can_access_project`,
+    `can_access_board`; projeler, tahtalar, notlar, görevler, görseller ve canlı kanallar bu kurala bağlandı.
+- **Kayıt ve giriş:** e-posta + şifre. Kayıtta ve "Şifremi unuttum"da önce e-postaya giden 6 haneli kodla adres
+  doğrulanır, sonra şifre belirlenir (kimse başkasının e-postasına önceden şifre koyamaz). "E-posta koduyla gir"
+  yedek olarak durur. Oturum çıkış yapılana kadar açık kalır (`sessions_timebox = 0`, `sessions_inactivity_timeout = 0`).
+  En kısa şifre 8 karakter (`password_min_length = 8`).
 - Auth ayarları (Management API `PATCH /v1/projects/<ref>/config/auth`):
   `site_url = https://musved.vercel.app`, `uri_allow_list = https://musved.vercel.app/**, https://ekip-tahtasi.vercel.app/**, http://localhost:5173/**, http://localhost:4173/**`, `mailer_otp_length = 6`,
   e-posta konusu `musved giriş kodu: {{ .Token }}`, gönderen adı `musved`.
@@ -77,6 +82,7 @@ Bu bölüm, uygulamayı baştan kurmak gerekirse neyin nasıl yapıldığını a
 - Görseller: Storage'daki dosyayı yalnızca, o dosyayı kullanan bir tahtanın ekibindeki kişiler okuyabilir
   (`can_read_board_file`).
 - Bildirim bağlantıları `?w=<ekip>` taşır; uygulama ilgili ekibe kendiliğinden geçer.
+- Proje erişimi için 12. bölüme bakın (yöneticiler tüm projeleri, üyeler yalnızca paylaşılanları görür).
 - **Not:** Giriş e-postaları kişisel Gmail SMTP'si üzerinden gider (saatte en fazla 30 e-posta, Gmail'in günlük
   sınırı ~500). Kullanıcı sayısı artarsa Resend/Postmark gibi bir e-posta servisine geçilmeli.
 
@@ -169,3 +175,22 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
 - Seçim kutusu varsayılan olarak "değince" seçer (`boxSelectionMode: "overlap"`); Menü → Tercihler'den
   değiştirilebilir, cihazda hatırlanır (`et.boxSelectionMode`).
 - Excalidraw Türkçe dil dosyasındaki eksik çeviriler tamamlandı (bkz. `EXCALIDRAW_DEGISIKLIKLER.md`, 6).
+
+### 12. Proje erişimi, tema, tuvaldeki görevler, telefon
+- **Proje erişimi:** ekip yöneticileri tüm projeleri görür; diğer üyeler yalnızca `project_members`'ta olduğu
+  projeleri. Projeyi kuran otomatik üye olur. Kenar çubuğunda proje menüsü → **Paylaş…**: ekipten kişileri
+  aç/kapat, ekip dışından e-postayla davet et (davetli ekibe katılır ama yalnızca o projeyi görür).
+  Ayarlar → Ekip'te davet ederken "Hangi projeleri görsün?" seçilir (`invite_to_workspace(ws, email, projects[])`).
+  Tahtaya bağlı olmayan genel görevler ekipte herkese açıktır. Bir görevi projede olmayan birine atamak onu
+  projeye ekler. Geçişte mevcut üyeler mevcut projelerde bırakıldı (görünüm değişmedi).
+- **Tema:** varsayılan açık. Ayarlar → Görünüm: Açık / Koyu / Sistem (cihazda `et.theme`). `index.html`'deki
+  küçük betik temayı sayfa çizilmeden uygular (`<html data-theme>`), renkler `src/styles/global.css` başında.
+- **Tuvaldeki görevler** (`src/features/tasks/CanvasTasks.tsx`): bir öğe (ör. ekran görüntüsü) seçilince sağında
+  "Görev listesi" düğmesi çıkar; açılan kartta Enter ile görev eklenir, daire ile işaretlenir, başlığa dokununca
+  ayrıntı (kişi, tarih, hatırlatma) açılır. Kart tuvalle kayar/büyür; görevler `element_id` ile öğeye bağlıdır.
+  Yan paneldeki hızlı ekleme, seçili öğeye otomatik bağlanır; bağlı görevlerde "Tuvalde göster" düğmesi var.
+  Kartlar dışa aktarılan resimde görünmez (tuval öğesi değil, üstte duran bir katman).
+- **Telefon:** ana ekran tam ekran proje listesi (iOS tarzı büyük başlık), altta sekme çubuğu
+  (Tahtalar · Görevler · Ayarlar), tahtada sol üstte geri düğmesi. Çıkış: Ayarlar'ın en altı.
+- **İkon:** her yerde mor zemin + beyaz logo (`brand/site.py`, `brand/uret.py`); kılavuzda gradyan ikon denemesi
+  (sayfa 05). Yeniden üretmek: `python3 brand/uret.py && node brand/kilavuz/pdf.cjs && python3 brand/site.py`.

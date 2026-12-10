@@ -28,7 +28,7 @@ export function LandingPage() {
             <Link to="/giris" className="lp-btn lp-btn--ghost">
               Giriş yap
             </Link>
-            <Link to="/giris" className="lp-btn lp-btn--primary">
+            <Link to="/kaydol" className="lp-btn lp-btn--primary">
               Ücretsiz başla
             </Link>
           </div>
@@ -50,14 +50,14 @@ export function LandingPage() {
               notunuzu yazın, ekibinize görev atayın. Herkes aynı tahtada, aynı anda.
             </p>
             <div className="lp-hero__cta">
-              <Link to="/giris" className="lp-btn lp-btn--primary lp-btn--lg">
+              <Link to="/kaydol" className="lp-btn lp-btn--primary lp-btn--lg">
                 Ücretsiz başla
               </Link>
               <a href="#nasil" className="lp-btn lp-btn--ghost lp-btn--lg">
                 Nasıl çalışır?
               </a>
             </div>
-            <p className="lp-hero__note">Şifre yok: e-posta adresinize gelen kodla girersiniz.</p>
+            <p className="lp-hero__note">E-posta ve şifreyle kaydolun; çıkış yapana kadar oturumunuz açık kalır.</p>
           </div>
           <div className="lp-wrap">
             <BoardMock />
@@ -122,10 +122,11 @@ export function LandingPage() {
               <p className="lp-eyebrow">Görevler</p>
               <h2 className="lp-h2">Hatırlatmalar cebinizde</h2>
               <p className="lp-lead">
-                Bir öğeden görev oluşturun, ekipten birine atayın, tarih koyun. Görev atandığında ve hatırlatma
-                saatinde telefonunuza bildirim gelir; her sabah da günün özeti.
+                Ekran görüntüsünün hemen yanına yapılacaklar listesi açın, tek dokunuşla işaretleyin. Görevi ekipten
+                birine atayın, tarih koyun; atandığında ve hatırlatma saatinde telefonunuza bildirim gelir.
               </p>
               <ul className="lp-checks">
+                <li>Görevler tahtada, öğenin yanında</li>
                 <li>Görevlerim ve tüm görevler tek listede</li>
                 <li>iPhone, Android ve bilgisayarda bildirim</li>
                 <li>Ana ekrana ekleyin, uygulama gibi açılsın</li>
@@ -162,8 +163,8 @@ export function LandingPage() {
             <ol className="lp-steps">
               <li>
                 <span className="lp-steps__n">1</span>
-                <h3>E-postanızla girin</h3>
-                <p>Şifre yok. Adresinize gelen 6 haneli kodu yazın; hesabınız ve ekibiniz hazır.</p>
+                <h3>Kaydolun</h3>
+                <p>E-postanıza gelen kodla adresinizi doğrulayın, şifrenizi belirleyin; ekibiniz hazır.</p>
               </li>
               <li>
                 <span className="lp-steps__n">2</span>
@@ -201,8 +202,8 @@ export function LandingPage() {
         <section className="lp-final">
           <div className="lp-wrap lp-final__inner">
             <h2>Ekibinizin tahtası bir dakikada hazır.</h2>
-            <p>E-postanızı yazın, gelen kodla girin, ilk projenizi açın.</p>
-            <Link to="/giris" className="lp-btn lp-btn--light lp-btn--lg">
+            <p>Kaydolun, ekibinizi davet edin, ilk projenizi açın.</p>
+            <Link to="/kaydol" className="lp-btn lp-btn--light lp-btn--lg">
               Ücretsiz başla
             </Link>
           </div>
@@ -235,9 +236,9 @@ const FEATURES = [
 const FAQ = [
   { q: "musved ücretli mi?", a: "Şu an ücretsiz. Kaydolup ekibinizi kurabilir, istediğiniz kadar proje ve tahta açabilirsiniz." },
   { q: "Ekibime kaç kişi ekleyebilirim?", a: "Bir ekipte en fazla 50 kişi olabilir. Bir kişi birden fazla ekipte yer alabilir ve ekipler arasında sol üstten geçebilir." },
-  { q: "Verilerimi kimler görebilir?", a: "Bir ekibin projelerini, tahtalarını, notlarını ve görevlerini yalnızca o ekibin üyeleri görür. Görseller de yalnızca ekip üyelerine açıktır." },
+  { q: "Verilerimi kimler görebilir?", a: "Bir projeyi yalnızca paylaştığınız kişiler ve ekip yöneticileri görür. Tahtalar, notlar, görevler ve görseller de aynı kurala uyar." },
   { q: "Telefonda ve tablette çalışır mı?", a: "Evet. Tarayıcıdan açabilir ya da ana ekrana ekleyip uygulama gibi kullanabilirsiniz. iPhone'da bildirimler için ana ekrana eklemek gerekir." },
-  { q: "Şifre neden yok?", a: "Her girişte e-postanıza 6 haneli bir kod gelir. Hatırlanacak ya da çalınacak bir şifre olmaz." },
+  { q: "Şifremi unutursam?", a: "Giriş ekranında “Şifremi unuttum”a dokunun; e-postanıza gelen kodla yeni şifrenizi belirleyin." },
 ];
 
 /** Giriş bölümündeki tahta görseli (HTML/CSS ile çizilmiş canlı bir örnek) */
