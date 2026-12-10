@@ -4,8 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Tema: varsayılan açık; Ayarlar'dan koyu ya da sistem seçilebilir (src/lib/theme.ts)
+      (function () {
+        try {
+          var p = localStorage.getItem("et.theme");
+          var d = p === "dark" || (p === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = d ? "dark" : "light";
+          if (d) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#161618");
+        } catch (e) {}
+      })();
+    </script>
     <title>musved</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />

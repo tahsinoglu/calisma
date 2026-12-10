@@ -17,7 +17,7 @@ import { SidebarToggle } from "../../app/SidebarToggle";
 import { lastBoardInWsKey } from "../../app/HomePage";
 import { useMember, useWorkspace } from "../../lib/workspace";
 import { useCollab } from "./useCollab";
-import { useSystemTheme } from "../../lib/useSystemTheme";
+import { useTheme } from "../../lib/theme";
 import { errorText } from "../../lib/supabase";
 import { useBoards, useProjects } from "../../lib/queries";
 import { loadBoard, useBoardSync, type LoadedBoard } from "./useBoardSync";
@@ -119,7 +119,7 @@ const libraryAdapter = {
 };
 
 function BoardEditor({ board }: { board: LoadedBoard }) {
-  const theme = useSystemTheme();
+  const { theme } = useTheme();
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const projects = useProjects();
   const boards = useBoards();

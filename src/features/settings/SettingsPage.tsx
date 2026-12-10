@@ -10,6 +10,8 @@ import { WorkspaceCard } from "../workspace/WorkspaceCard";
 import { useUpdateSettings, useUserSettings } from "../../lib/settings";
 import { toast } from "../../ui/toast";
 import { PasswordCard } from "./PasswordCard";
+import { useTheme, type ThemePref } from "../../lib/theme";
+import { Segmented } from "../../ui/Segmented";
 
 export function SettingsPage() {
   const me = useMember();
@@ -18,6 +20,7 @@ export function SettingsPage() {
   const [name, setName] = useState(me.display_name);
   const settings = useUserSettings();
   const updateSettings = useUpdateSettings();
+  const { pref, setPref } = useTheme();
 
   const saveName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,6 +49,21 @@ export function SettingsPage() {
             </button>
           </form>
           <p className="et-muted">{me.email}</p>
+        </section>
+
+        <section className="et-card">
+          <h2 className="et-card__title">Görünüm</h2>
+          <Segmented<ThemePref>
+            label="Tema"
+            value={pref}
+            onChange={setPref}
+            options={[
+              { value: "light", label: "Açık" },
+              { value: "dark", label: "Koyu" },
+              { value: "system", label: "Sistem" },
+            ]}
+          />
+          <p className="et-muted">“Sistem” seçilirse cihazın açık/koyu ayarını izler. Seçim bu cihazda saklanır.</p>
         </section>
 
         <PasswordCard />

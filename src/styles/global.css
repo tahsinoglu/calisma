@@ -1,69 +1,76 @@
 /* musved — Excalidraw'ın renk ve çizgi diliyle uyumlu, Apple sadeliğinde arayüz */
 
 :root {
-  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", system-ui,
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display",
+    "Segoe UI", system-ui, Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Excalidraw açık tema değerleri */
+  /* Açık tema (varsayılan) — Apple sistem renklerine yakın, marka moru vurgu */
   --bg: #ffffff;
   --island: #ffffff;
-  --surface-low: #ececf4;
-  --surface-mid: #f6f6f9;
-  --surface-high: #f1f0ff;
-  --text: #1b1b1f;
-  --muted: #6e6e7a;
-  --border: #e6e6ee;
-  --primary: #6965db;
+  --surface-low: #ebebf0;
+  --surface-mid: #f5f5f7;
+  --surface-high: #efeffd;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --border: rgba(60, 60, 67, 0.13);
+  --primary: #5b5bd5;
   --logo-yay: #5b5bd5; /* marka moru (brand/) */
-  --primary-hover: #5753d0;
-  --primary-light: #e3e2fe;
+  --primary-hover: #4d4dc4;
+  --primary-light: #ebebfc;
   --on-primary: #ffffff;
-  --danger: #db6965;
+  --danger: #e5484d;
   --danger-bg: #fff0f0;
+  --success: #30a46c;
   --warning-bg: #fff6dd;
-  --shadow-island: 0 0 1px 0 rgba(0, 0, 0, 0.17), 0 0 3px 0 rgba(0, 0, 0, 0.08),
-    0 7px 14px 0 rgba(0, 0, 0, 0.05);
-  --shadow-pop: 0 0 1px 0 rgba(0, 0, 0, 0.2), 0 12px 32px -4px rgba(0, 0, 0, 0.18);
-  --radius: 8px;
-  --radius-lg: 12px;
+  --glass: rgba(255, 255, 255, 0.72);
+  --shadow-island: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-pop: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 12px 40px -6px rgba(0, 0, 0, 0.2);
+  --radius: 10px;
+  --radius-lg: 14px;
   --sidebar-w: 264px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
 
   color-scheme: light;
   font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.45;
+  letter-spacing: -0.005em;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121212;
-    --island: #232329;
-    --surface-low: #26262d;
-    --surface-mid: #1c1c21;
-    --surface-high: #2e2d39;
-    --text: #e3e3e8;
-    --muted: #9a9aa6;
-    --border: #2e2e36;
-    --primary: #a8a5ff;
-    --logo-yay: #7c7cf0; /* koyu zeminde okunurluk için açık ton */
-    --primary-hover: #bbb8ff;
-    --primary-light: #4f4d6f;
-    --on-primary: #121212;
-    --danger: #ffa8a5;
-    --danger-bg: #3a2324;
-    --warning-bg: #3a3220;
-    --shadow-island: 0 0 1px 0 rgba(0, 0, 0, 0.5), 0 7px 14px 0 rgba(0, 0, 0, 0.3);
-    --shadow-pop: 0 0 1px 0 rgba(255, 255, 255, 0.15), 0 12px 32px -4px rgba(0, 0, 0, 0.6);
-    color-scheme: dark;
-  }
+/* Koyu tema: Ayarlar > Görünüm'den seçilir (src/lib/theme.ts) */
+:root[data-theme="dark"] {
+  --bg: #161618;
+  --island: #1f1f22;
+  --surface-low: #2a2a2e;
+  --surface-mid: #1c1c1e;
+  --surface-high: #2c2b3d;
+  --text: #f2f2f7;
+  --muted: #98989f;
+  --border: rgba(235, 235, 245, 0.12);
+  --primary: #9d9cff;
+  --logo-yay: #8584f5; /* koyu zeminde okunurluk için açık ton */
+  --primary-hover: #b3b2ff;
+  --primary-light: #33325a;
+  --on-primary: #121212;
+  --danger: #ff8a8a;
+  --danger-bg: #3a2324;
+  --success: #4cc38a;
+  --warning-bg: #3a3220;
+  --glass: rgba(30, 30, 32, 0.72);
+  --shadow-island: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 40px -6px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
 }
 
 /* Excalidraw'ın arayüz yazı tipini sistem yazı tipiyle değiştir (tuvaldeki el yazısı fontlar aynı kalır) */
@@ -723,8 +730,10 @@ kbd {
 }
 .et-page__title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.022em;
 }
 .et-page__actions {
   margin-left: auto;
@@ -757,14 +766,16 @@ kbd {
 .et-card {
   padding: 20px;
   margin-bottom: 16px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius-lg);
   background: var(--island);
+  box-shadow: var(--shadow-island);
 }
 .et-card__title {
   margin: 0 0 14px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
 }
 .et-inline-form {
   display: flex;
@@ -1874,4 +1885,35 @@ button.et-chip:hover {
 }
 .et-pw-form .et-field {
   min-width: 180px;
+}
+
+/* Bölümlü seçici (Apple segmented control) */
+.et-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--surface-low);
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.et-seg__item {
+  min-width: 76px;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.et-seg__item.is-active {
+  background: var(--island);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+:root[data-theme="dark"] .et-seg__item.is-active {
+  background: #636366;
 }
