@@ -29,9 +29,36 @@ function urlBase64ToUint8Array(base64: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-async function registration() {
-  const existing = await navigator.serviceWorker.getRegistration();
-  return existing ?? navigator.serviceWorker.register("/sw.js");
+/** Etkin service worker kaydı: yoksa kaydeder ve etkinleşmesini bekler (en çok 15 sn). */
+async function activeRegistration(): Promise<ServiceWorkerRegistration> {
+  if (!(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register("/sw.js");
+  const timeout = new Promise<never>((_, rej) =>
+    setTimeout(() => rej(new Error("no active service worker")), 15000),
+  );
+  return Promise.race([navigator.serviceWorker.ready, timeout]);
+}
+
+function sameKey(a: ArrayBuffer | null | undefined, b: Uint8Array) {
+  if (!a) return false;
+  const x = new Uint8Array(a);
+  return x.length === b.length && x.every((v, i) => v === b[i]);
+}
+
+/** Bildirim hatasını anlaşılır Türkçe metne çevirir (tarayıcıya göre ipucuyla). */
+export function pushErrorText(err: unknown): string {
+  const e = err as { name?: string; message?: string };
+  const msg = `${e?.name ?? ""} ${e?.message ?? String(err)}`;
+  const brave = !!(navigator as Navigator & { brave?: unknown }).brave;
+  if (/no active service worker/i.test(msg))
+    return "Uygulama arka planda henüz hazır değil. Sayfayı yenileyip tekrar deneyin.";
+  if (/NotAllowedError|permission/i.test(msg))
+    return "Bildirim izni verilmedi. Tarayıcının site ayarlarından musved için bildirimlere izin verin.";
+  if (/AbortError|push service|Registration failed/i.test(msg)) {
+    if (brave)
+      return "Brave'de bildirimler kapalı: Ayarlar → Gizlilik ve güvenlik → “Push mesajlaşma için Google hizmetlerini kullan”ı açıp tarayıcıyı yeniden başlatın.";
+    return "Tarayıcının bildirim servisine ulaşılamadı. Gizli/özel pencerede bildirim çalışmaz; normal pencerede deneyin. Sürerse tarayıcıyı güncelleyin.";
+  }
+  return e?.message || String(err);
 }
 
 export async function getPushState(): Promise<PushState> {
@@ -47,14 +74,23 @@ export async function getPushState(): Promise<PushState> {
 export async function enablePush(): Promise<PushState> {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "denied" : "off";
-  const reg = await registration();
-  await navigator.serviceWorker.ready;
+  const reg = await activeRegistration();
+  const key = urlBase64ToUint8Array(VAPID_PUBLIC_KEY!);
   let sub = await reg.pushManager.getSubscription();
+  // Başka bir anahtarla yapılmış eski abonelik varsa yenile
+  if (sub && !sameKey(sub.options.applicationServerKey, key)) {
+    await sub.unsubscribe().catch(() => {});
+    sub = null;
+  }
   if (!sub) {
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY!),
-    });
+    try {
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    } catch (err) {
+      // "Farklı anahtarlı abonelik zaten var" gibi durumlarda bir kez temizleyip yeniden dene
+      if ((err as { name?: string }).name !== "InvalidStateError") throw err;
+      await (await reg.pushManager.getSubscription())?.unsubscribe().catch(() => {});
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }
   }
   const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
   const { error } = await supabase.rpc("save_push_subscription", {
@@ -84,10 +120,11 @@ export async function refreshPushSubscription() {
   const sub = await reg?.pushManager.getSubscription();
   if (!sub) return;
   const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
-  await supabase.rpc("save_push_subscription", {
+  const { error } = await supabase.rpc("save_push_subscription", {
     p_endpoint: json.endpoint,
     p_p256dh: json.keys.p256dh,
     p_auth: json.keys.auth,
     p_user_agent: navigator.userAgent.slice(0, 300),
   });
+  if (error) throw error;
 }

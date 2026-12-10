@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { disablePush, enablePush, getPushState, isIOS, type PushState } from "../../lib/push";
+import { disablePush, enablePush, getPushState, isIOS, pushErrorText, refreshPushSubscription, type PushState } from "../../lib/push";
 import { useUpdateSettings, useUserSettings, type UserSettings } from "../../lib/settings";
 import { errorText, supabase } from "../../lib/supabase";
 import { toast } from "../../ui/toast";
@@ -29,8 +29,7 @@ function IosGuide() {
           Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'yi seçin, sağ üstten <b>Ekle</b>'ye dokunun.
         </li>
         <li>
-          Ana ekrandaki <b>musved</b> simgesiyle uygulamayı açın ve giriş yapın (e-postadaki <b>6 haneli kodu</b>{" "}
-          kullanın).
+          Ana ekrandaki <b>musved</b> simgesiyle uygulamayı açın ve e-posta ile şifrenizle giriş yapın.
         </li>
         <li>
           <b>Ayarlar → Bildirimler</b>'e gelip <b>Bildirimleri aç</b>'a dokunun ve izin verin.
@@ -63,13 +62,19 @@ export function NotificationsCard() {
         else if (next === "denied") toast("Bildirim izni verilmedi", "warning");
       }
     } catch (err) {
-      toast("Bildirimler açılamadı: " + errorText(err), "error");
+      toast("Bildirimler açılamadı. " + pushErrorText(err), "error", 12000);
     } finally {
       setBusy(false);
     }
   };
 
   const test = async () => {
+    // Sunucudaki kayıt silinmiş olabilir (ör. tarayıcı verisi temizlendi): önce yeniden kaydet
+    try {
+      await refreshPushSubscription();
+    } catch (err) {
+      return toast(pushErrorText(err), "error", 12000);
+    }
     const { error } = await supabase.rpc("send_test_notification");
     if (error) toast(errorText(error), "error");
     else toast("Deneme bildirimi gönderildi, birkaç saniye içinde gelmeli");
