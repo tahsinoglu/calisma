@@ -143,10 +143,10 @@ code {
     width: min(86vw, 320px) !important;
     transform: translateX(-100%);
     transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    box-shadow: var(--shadow-pop);
   }
   .et-shell.is-sidebar-open .et-shell__sidebar {
     transform: none;
+    box-shadow: var(--shadow-pop);
   }
   .et-shell.is-sidebar-open .et-shell__scrim {
     display: block;
@@ -2143,4 +2143,142 @@ button.et-chip:hover {
 .et-quick-add__plus svg {
   width: 18px;
   height: 18px;
+}
+
+/* ───────────── Telefon: sekme çubuğu ve proje listesi ───────────── */
+.et-tabbar {
+  position: fixed;
+  z-index: 15;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 8px calc(4px + var(--safe-bottom));
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid var(--border);
+}
+.et-tabbar__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-decoration: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.et-tabbar__item.is-active {
+  color: var(--primary);
+}
+.et-tabbar__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 28px;
+}
+.et-tabbar__icon svg {
+  width: 25px;
+  height: 25px;
+}
+.et-tabbar__badge {
+  position: absolute;
+  top: -2px;
+  left: 16px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.et-shell.has-tabbar .et-shell__main {
+  padding-bottom: calc(56px + var(--safe-bottom));
+}
+.et-shell.has-tabbar .et-page__body {
+  padding-bottom: 24px;
+}
+.et-mobile-home {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface-mid);
+}
+.et-sidebar--mobile {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding: calc(10px + var(--safe-top)) 16px 24px;
+  border-right: 0;
+  gap: 8px;
+}
+.et-sidebar__large {
+  margin: 4px 4px 6px;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.et-sidebar--mobile .et-sidebar__search {
+  height: 40px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.et-sidebar--mobile .et-sidebar__tree {
+  flex: none;
+  overflow: visible;
+  border-radius: 12px;
+  background: var(--island);
+  box-shadow: var(--shadow-island);
+  padding: 4px 0;
+}
+.et-sidebar--mobile .et-row {
+  min-height: 48px;
+  padding: 0 12px;
+  font-size: 16px;
+  border-radius: 0;
+}
+.et-sidebar--mobile .et-row + .et-row {
+  /* iOS liste ayırıcısı: ikonun sağından başlar */
+  background-image: linear-gradient(var(--border), var(--border));
+  background-size: calc(100% - 44px) 0.5px;
+  background-position: 44px 0;
+  background-repeat: no-repeat;
+}
+.et-sidebar--mobile .et-row.is-active {
+  background: transparent;
+}
+.et-sidebar--mobile .et-row__actions {
+  opacity: 1;
+}
+.et-sidebar--mobile .et-row__icon svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+.et-sidebar--mobile .et-sidebar__section {
+  display: none; /* başlık ve "yeni proje" üstte */
+}
+.et-sidebar--mobile .et-sidebar__tree {
+  margin-top: 8px;
+}
+.et-back-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.et-card--plain {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.et-center {
+  text-align: center;
 }

@@ -39,7 +39,16 @@ type DialogState =
   | { kind: "share"; project: Project }
   | null;
 
-export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSearch: () => void }) {
+export function Sidebar({
+  onCollapse,
+  onSearch,
+  mobile = false,
+}: {
+  onCollapse: () => void;
+  onSearch: () => void;
+  /** Telefonda ana sayfa olarak tam ekran */
+  mobile?: boolean;
+}) {
   const { profile: member } = useAuth();
   const { boardId } = useParams();
   const navigate = useNavigate();
@@ -150,28 +159,42 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
   const loading = projects.isLoading || boards.isLoading;
 
   return (
-    <nav className="et-sidebar" aria-label="Projeler">
+    <nav className={"et-sidebar" + (mobile ? " et-sidebar--mobile" : "")} aria-label="Projeler">
       <div className="et-sidebar__header">
         <Logo className="et-sidebar__logo" />
-        <button className="et-icon-btn" title="Kenar çubuğunu gizle" aria-label="Kenar çubuğunu gizle" onClick={onCollapse}>
-          {sidebarLeftIcon}
-        </button>
+        {mobile ? (
+          <button
+            className="et-icon-btn"
+            title="Yeni proje"
+            aria-label="Yeni proje"
+            onClick={() => setDialog({ kind: "newProject" })}
+          >
+            {folderPlusIcon}
+          </button>
+        ) : (
+          <button className="et-icon-btn" title="Kenar çubuğunu gizle" aria-label="Kenar çubuğunu gizle" onClick={onCollapse}>
+            {sidebarLeftIcon}
+          </button>
+        )}
       </div>
+      {mobile && <h1 className="et-sidebar__large">Projeler</h1>}
 
       <WorkspaceSwitcher />
 
       <button className="et-sidebar__search" onClick={onSearch}>
         <span className="et-sidebar__search-icon">{searchIcon}</span>
         <span>Ara</span>
-        <kbd>{shortcutLabel("K")}</kbd>
+        {!mobile && <kbd>{shortcutLabel("K")}</kbd>}
       </button>
 
-      <div className="et-sidebar__nav">
-        <NavLink to="/gorevler" className="et-sidebar__link">
-          <span className="et-row__icon">{tasksIcon}</span>
-          <span>Görevler</span>
-        </NavLink>
-      </div>
+      {!mobile && (
+        <div className="et-sidebar__nav">
+          <NavLink to="/gorevler" className="et-sidebar__link">
+            <span className="et-row__icon">{tasksIcon}</span>
+            <span>Görevler</span>
+          </NavLink>
+        </div>
+      )}
 
       <div className="et-sidebar__section">
         <span>Projeler</span>
@@ -263,7 +286,7 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
         )}
       </div>
 
-      <div className="et-sidebar__footer">
+      {!mobile && <div className="et-sidebar__footer">
         <NavLink to="/ayarlar" className="et-sidebar__link">
           <span className="et-row__icon">{settingsIcon}</span>
           <span className="et-row__name">{member?.display_name || member?.email}</span>
@@ -276,7 +299,7 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
         >
           {logoutIcon}
         </button>
-      </div>
+      </div>}
 
       {menu && <Menu anchor={menu.anchor} items={menu.items} onClose={() => setMenu(null)} />}
 

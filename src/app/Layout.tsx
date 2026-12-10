@@ -4,6 +4,8 @@ import { refreshPushSubscription } from "../lib/push";
 import { Sidebar } from "../features/boards/Sidebar";
 import { SearchDialog } from "../features/search/SearchDialog";
 import { isModKey } from "../lib/platform";
+import { useIsPhone } from "../lib/useIsPhone";
+import { TabBar } from "./TabBar";
 
 const SIDEBAR_KEY = "et.sidebarOpen";
 const isNarrow = () => window.matchMedia("(max-width: 767px)").matches;
@@ -72,16 +74,32 @@ export function Layout() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [toggleSidebar]);
 
+  // Telefon: ana sayfa proje listesi (kenar çubuğu tam ekran), altta sekme çubuğu; tahtada geri düğmesi
+  const phone = useIsPhone();
+  const mobileHome = phone && location.pathname === "/";
+  const tabBar = phone && !location.pathname.startsWith("/t/");
+
   return (
     <ShellContext.Provider value={{ sidebarOpen, toggleSidebar, openSearch }}>
-      <div className={"et-shell" + (sidebarOpen ? " is-sidebar-open" : "")}>
+      <div
+        className={
+          "et-shell" + (sidebarOpen && !mobileHome ? " is-sidebar-open" : "") + (tabBar ? " has-tabbar" : "")
+        }
+      >
         <div className="et-shell__sidebar">
           <Sidebar onCollapse={toggleSidebar} onSearch={openSearch} />
         </div>
         {sidebarOpen && <div className="et-shell__scrim" onClick={toggleSidebar} />}
         <main className="et-shell__main">
-          <Outlet />
+          {mobileHome ? (
+            <div className="et-mobile-home">
+              <Sidebar onCollapse={() => {}} onSearch={openSearch} mobile />
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </main>
+        {tabBar && <TabBar />}
       </div>
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
     </ShellContext.Provider>

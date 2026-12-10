@@ -94,6 +94,13 @@ export function SettingsPage() {
         <NotificationsCard />
 
         <WorkspaceCard />
+
+        <section className="et-card et-card--plain">
+          <button className="et-btn et-btn--block et-btn--danger-text" onClick={() => supabase.auth.signOut()}>
+            Çıkış yap
+          </button>
+          <p className="et-muted et-center">Çıkış yapana kadar bu cihazda oturumun açık kalır.</p>
+        </section>
       </div>
 
     </div>

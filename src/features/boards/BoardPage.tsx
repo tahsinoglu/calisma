@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { SidebarToggle } from "../../app/SidebarToggle";
+import { useIsPhone } from "../../lib/useIsPhone";
 import { lastBoardInWsKey } from "../../app/HomePage";
 import { useMember, useWorkspace } from "../../lib/workspace";
 import { useCollab } from "./useCollab";
@@ -25,7 +26,7 @@ import { loadBoardFiles, referencedFileIds, uploadMissingFiles } from "./files";
 import { AutoNoteController } from "./autoNote";
 import { useUserSettings } from "../../lib/settings";
 import { toast } from "../../ui/toast";
-import { PlusIcon, notesIcon, tasksIcon } from "../../ui/icons";
+import { PlusIcon, backIcon, notesIcon, tasksIcon } from "../../ui/icons";
 import { NotesPanel } from "../notes/NotesPanel";
 import { BoardTasksPanel } from "../tasks/BoardTasksPanel";
 import { CanvasTasks, type Box, type CanvasView } from "../tasks/CanvasTasks";
@@ -121,6 +122,8 @@ const libraryAdapter = {
 
 function BoardEditor({ board }: { board: LoadedBoard }) {
   const { theme } = useTheme();
+  const phone = useIsPhone();
+  const navigate = useNavigate();
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const projects = useProjects();
   const boards = useBoards();
@@ -482,7 +485,13 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         )}
         renderTopLeftUI={() => (
           <div className="et-board-title">
-            <SidebarToggle />
+            {phone ? (
+              <button className="et-icon-btn et-island-btn et-back-btn" aria-label="Projelere dön" onClick={() => navigate("/")}>
+                {backIcon}
+              </button>
+            ) : (
+              <SidebarToggle />
+            )}
           </div>
         )}
       >
