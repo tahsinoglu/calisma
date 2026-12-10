@@ -220,7 +220,7 @@ export function WorkspaceCard() {
                 <button
                   key={p.id}
                   type="button"
-                  className={"et-pill" + (on ? " is-on" : "")}
+                  className={"et-select-pill" + (on ? " is-on" : "")}
                   aria-pressed={on}
                   onClick={() =>
                     setInviteProjects((prev) => {

@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../../app/PageHeader";
 import { useMember } from "../../lib/workspace";
-import { STATUS_LABEL, useTasks, type Task, type TaskStatus } from "../../lib/notesTasks";
+import { STATUS_LABEL, useTaskMutations, useTasks, type Task, type TaskStatus } from "../../lib/notesTasks";
+import { errorText } from "../../lib/supabase";
+import { toast } from "../../ui/toast";
 import { useMembers } from "../../lib/queries";
 import { PlusIcon } from "../../ui/icons";
 import { TaskDialog } from "./TaskDialog";
@@ -28,6 +30,19 @@ export function TasksPage() {
   const [status, setStatus] = useState<TaskStatus | "open" | "">("open");
   const [date, setDate] = useState<DateFilter>("all");
   const [open, setOpen] = useState<Task | "new" | null>(null);
+  const [quick, setQuick] = useState("");
+  const mut = useTaskMutations();
+  const addQuick = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = quick.trim();
+    if (!title) return;
+    setQuick("");
+    try {
+      await mut.create.mutateAsync({ title, assignee_id: view === "mine" ? me.user_id : null });
+    } catch (err) {
+      toast(errorText(err), "error");
+    }
+  };
   const openId = params.get("g");
   const openFromUrl = openId ? tasks.data?.find((t) => t.id === openId) : undefined;
 
@@ -134,6 +149,15 @@ export function TasksPage() {
           </div>
         </div>
 
+        <form className="et-quick-add et-quick-add--page" onSubmit={addQuick}>
+          <span className="et-quick-add__plus">{PlusIcon}</span>
+          <input
+            className="et-input"
+            placeholder={view === "mine" ? "Kendine görev ekle, Enter" : "Görev ekle, Enter"}
+            value={quick}
+            onChange={(e) => setQuick(e.target.value)}
+          />
+        </form>
         {tasks.isLoading && <p className="et-muted">Yükleniyor…</p>}
         {!tasks.isLoading && groups.length === 0 && (
           <div className="et-empty et-empty--inline">

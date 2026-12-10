@@ -1292,9 +1292,24 @@ button.et-chip:hover {
   height: 13px;
 }
 .et-task__board {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 40%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-mid);
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.et-task__board:hover {
+  color: var(--primary);
+  background: var(--primary-light);
 }
 .et-pill {
   padding: 0 6px;
@@ -1936,7 +1951,7 @@ button.et-chip:hover {
   flex-wrap: wrap;
   gap: 6px;
 }
-.et-pill {
+.et-select-pill {
   height: 30px;
   padding: 0 12px;
   border: 1px solid var(--border);
@@ -1948,9 +1963,184 @@ button.et-chip:hover {
   cursor: pointer;
   transition: background 150ms var(--ease), border-color 150ms var(--ease);
 }
-.et-pill.is-on {
+.et-select-pill.is-on {
   background: var(--primary-light);
   border-color: var(--primary);
   color: var(--primary);
   font-weight: 500;
+}
+
+/* ───────────── Tuvaldeki görev kartı ───────────── */
+.et-ctasks {
+  position: absolute;
+  z-index: 4;
+  width: 232px;
+  padding: 8px 8px 6px;
+  border-radius: 14px;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-island);
+  transform-origin: top left;
+  font-size: 13px;
+  animation: et-ctasks-in 220ms var(--ease);
+}
+@keyframes et-ctasks-in {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+  }
+}
+.et-ctasks__head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.et-ctasks__count {
+  font-variant-numeric: tabular-nums;
+}
+.et-ctasks__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 4px;
+  border-radius: 8px;
+}
+.et-ctasks__row:hover {
+  background: var(--surface-mid);
+}
+.et-ctasks__row .et-check {
+  margin-top: 1px;
+  width: 18px;
+  height: 18px;
+}
+.et-ctasks__title {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.et-ctasks__row.is-done .et-ctasks__title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.et-ctasks__due {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.et-ctasks__due.is-overdue {
+  color: var(--danger);
+}
+.et-ctasks__add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+}
+.et-ctasks__plus {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
+}
+.et-ctasks__plus svg {
+  width: 14px;
+  height: 14px;
+}
+.et-ctasks__add input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.et-avatar--xs {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  flex: none;
+}
+.et-task-chip {
+  z-index: 5;
+}
+@media (hover: none) {
+  .et-ctasks__add input {
+    font-size: 16px; /* iOS odaklanınca yakınlaştırmasın */
+  }
+  .et-ctasks__row {
+    padding: 7px 4px;
+  }
+  .et-ctasks__row .et-check {
+    width: 22px;
+    height: 22px;
+  }
+}
+.et-link-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -2px 0 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.et-link-toggle b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.et-link-toggle .et-btn__icon svg {
+  width: 13px;
+  height: 13px;
+  color: var(--primary);
+}
+.et-quick-add--page {
+  position: relative;
+  max-width: 720px;
+  margin-bottom: 18px;
+}
+.et-quick-add--page .et-input {
+  height: 44px;
+  padding-left: 40px;
+  border-radius: 12px;
+  background: var(--island);
+  box-shadow: var(--shadow-island);
+  border-color: transparent;
+}
+.et-quick-add__plus {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  color: var(--primary);
+  pointer-events: none;
+}
+.et-quick-add__plus svg {
+  width: 18px;
+  height: 18px;
 }

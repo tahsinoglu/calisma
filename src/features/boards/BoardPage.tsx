@@ -28,6 +28,7 @@ import { toast } from "../../ui/toast";
 import { PlusIcon, notesIcon, tasksIcon } from "../../ui/icons";
 import { NotesPanel } from "../notes/NotesPanel";
 import { BoardTasksPanel } from "../tasks/BoardTasksPanel";
+import { CanvasTasks, type Box, type CanvasView } from "../tasks/CanvasTasks";
 import { useNotes, useTasks } from "../../lib/notesTasks";
 import { ExportButton } from "../export/ExportButton";
 import { BoardTabs } from "./BoardTabs";
@@ -273,6 +274,62 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     }
   };
 
+  // ── Tuvaldeki görev kartları: bağlı öğelerin ekran konumu ──
+  const [canvasView, setCanvasView] = useState<CanvasView | null>(null);
+  const cardIdsRef = useRef<Set<string>>(new Set());
+  const viewKey = useRef("");
+  const trackCanvasView = useCallback(
+    (appState: AppState, elements: readonly ExcalidrawElement[]) => {
+      const busy =
+        appState.editingTextElement ||
+        appState.selectedElementsAreBeingDragged ||
+        appState.isResizing ||
+        appState.isRotating ||
+        appState.viewModeEnabled ||
+        appState.croppingElementId ||
+        appState.newElement ||
+        appState.multiElement;
+      const selIds = new Set(Object.keys(appState.selectedElementIds).filter((id) => appState.selectedElementIds[id]));
+      const want = cardIdsRef.current;
+      const boxes = new Map<string, Box>();
+      const selected: ExcalidrawElement[] = [];
+      for (const el of elements) {
+        if (el.isDeleted) continue;
+        if (selIds.has(el.id)) selected.push(el);
+        if (want.has(el.id)) boxes.set(el.id, { x: el.x, y: el.y, w: el.width, h: el.height });
+      }
+      // Tek öğe; ya da görsel + altındaki not grubu seçiliyse görsel
+      let sel: ExcalidrawElement | undefined;
+      if (!busy && selected.length === 1) sel = selected[0];
+      else if (!busy && selected.length > 1) {
+        const imgs = selected.filter((e) => e.type === "image");
+        const g = imgs[0]?.groupIds[0];
+        if (imgs.length === 1 && g && selected.every((e) => e.groupIds.includes(g))) sel = imgs[0];
+      }
+      const selectedId = sel?.id ?? null;
+      if (sel) boxes.set(sel.id, { x: sel.x, y: sel.y, w: sel.width, h: sel.height });
+      let key = `${Math.round(appState.scrollX)},${Math.round(appState.scrollY)},${appState.zoom.value},${selectedId}`;
+      for (const [id, b] of boxes) key += `|${id}:${Math.round(b.x)},${Math.round(b.y)},${Math.round(b.w)}`;
+      if (key === viewKey.current) return;
+      viewKey.current = key;
+      setCanvasView({
+        scrollX: appState.scrollX,
+        scrollY: appState.scrollY,
+        zoom: appState.zoom.value,
+        boxes,
+        selectedId,
+      });
+    },
+    [],
+  );
+  const onCardIds = useCallback(
+    (ids: Set<string>) => {
+      cardIdsRef.current = ids;
+      if (api) trackCanvasView(api.getAppState(), api.getSceneElements());
+    },
+    [api, trackCanvasView],
+  );
+
   /** Yapıştırılan görseller hafif yuvarlak köşeyle gelsin (Kenarlar'dan değiştirilebilir) */
   const softenImageCorners = (images: readonly NonDeleted<ExcalidrawImageElement>[]) => {
     if (!api) return;
@@ -390,6 +447,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           autoNote?.onChange(appState);
           trackSelection(appState, elements);
           trackNoteChip(appState, elements);
+          trackCanvasView(appState, elements);
           rememberViewport(appState);
         }}
         onImagesInserted={(images) => {
@@ -464,6 +522,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           </Sidebar.Tabs>
         </Sidebar>
       </Excalidraw>
+      {canvasView && <CanvasTasks view={canvasView} boardId={board.id} onIds={onCardIds} />}
       {noteChip && autoNote && (
         <button
           className="et-note-chip"

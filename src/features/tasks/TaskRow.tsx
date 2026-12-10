@@ -1,17 +1,21 @@
 import { formatDate, formatDateTime, isOverdue } from "../../lib/dates";
 import { STATUS_LABEL, useTaskMutations, type Task } from "../../lib/notesTasks";
 import { useMembers, useBoards } from "../../lib/queries";
-import { boardIcon, checkIcon, historyIcon } from "../../ui/icons";
+import { Link } from "react-router-dom";
+import { boardIcon, checkIcon, historyIcon, locateIcon } from "../../ui/icons";
 
 /** Tek satır görev: tek tıkla bitti, başlık, kişi, son tarih. Tıklayınca ayrıntı. */
 export function TaskRow({
   task,
   onOpen,
   showBoard = false,
+  onLocate,
 }: {
   task: Task;
   onOpen: () => void;
   showBoard?: boolean;
+  /** Bağlı öğeyi tuvalde göster (tahta panelinde) */
+  onLocate?: () => void;
 }) {
   const members = useMembers();
   const boards = useBoards();
@@ -46,14 +50,23 @@ export function TaskRow({
               {historyIcon}
             </span>
           )}
-          {board && (
-            <span className="et-task__board">
-              <span className="et-task__board-icon">{boardIcon}</span>
-              {board.name}
-            </span>
-          )}
         </span>
       </button>
+      {board && (
+        <Link
+          className="et-task__board"
+          to={`/t/${board.id}${task.element_id ? `?el=${task.element_id}` : ""}`}
+          title={task.element_id ? "Tahtada bağlı öğeyi göster" : "Tahtayı aç"}
+        >
+          <span className="et-task__board-icon">{boardIcon}</span>
+          {board.name}
+        </Link>
+      )}
+      {onLocate && task.element_id && (
+        <button className="et-icon-btn et-icon-btn--sm" title="Tuvalde göster" aria-label="Tuvalde göster" onClick={onLocate}>
+          {locateIcon}
+        </button>
+      )}
       {assignee && (
         <span className="et-avatar et-avatar--sm" title={assignee.display_name || assignee.email}>
           {(assignee.display_name || assignee.email).slice(0, 1).toUpperCase()}

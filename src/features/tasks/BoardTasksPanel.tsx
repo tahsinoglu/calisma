@@ -9,7 +9,8 @@ import { TaskRow } from "./TaskRow";
 
 /** Tahta panelindeki Görevler sekmesi */
 export function BoardTasksPanel() {
-  const { boardId, selectedElementId, describeElement } = useBoard();
+  const { boardId, selectedElementId, describeElement, focusElement } = useBoard();
+  const [linkSel, setLinkSel] = useState(true);
   const tasks = useTasks();
   const mut = useTaskMutations();
   const [quick, setQuick] = useState("");
@@ -21,13 +22,21 @@ export function BoardTasksPanel() {
     return { active: list.filter((t) => t.status !== "done"), done: list.filter((t) => t.status === "done") };
   }, [tasks.data, boardId]);
 
+  const locate = (t: Task) => {
+    if (t.element_id && !focusElement(t.element_id)) toast("Bağlı öğe tahtada bulunamadı (silinmiş olabilir)", "warning");
+  };
+
   const addQuick = async (e: React.FormEvent) => {
     e.preventDefault();
     const title = quick.trim();
     if (!title) return;
     setQuick("");
     try {
-      await mut.create.mutateAsync({ title, board_id: boardId });
+      await mut.create.mutateAsync({
+        title,
+        board_id: boardId,
+        element_id: linkSel && selectedElementId ? selectedElementId : null,
+      });
     } catch (err) {
       toast(errorText(err), "error");
     }
@@ -38,7 +47,7 @@ export function BoardTasksPanel() {
       <form className="et-quick-add" onSubmit={addQuick}>
         <input
           className="et-input"
-          placeholder="Yeni görev yazıp Enter'a basın"
+          placeholder={selectedElementId && linkSel ? "Seçili öğe için görev…" : "Yeni görev yazıp Enter'a basın"}
           value={quick}
           onChange={(e) => setQuick(e.target.value)}
           onKeyDown={(e) => e.stopPropagation()}
@@ -48,12 +57,11 @@ export function BoardTasksPanel() {
         </button>
       </form>
       {selectedElementId && (
-        <div className="et-panel__actions">
-          <button className="et-btn et-btn--sm et-btn--accent" onClick={() => setOpen("newLinked")}>
-            <span className="et-btn__icon">{LinkIcon}</span>
-            Bu öğe için görev
-          </button>
-        </div>
+        <label className="et-link-toggle">
+          <input type="checkbox" checked={linkSel} onChange={(e) => setLinkSel(e.target.checked)} />
+          <span className="et-btn__icon">{LinkIcon}</span>
+          Seçili öğeye bağla: <b>{describeElement(selectedElementId) ?? "öğe"}</b>
+        </label>
       )}
 
       {tasks.isLoading && <p className="et-muted et-panel__empty">Yükleniyor…</p>}
@@ -62,7 +70,7 @@ export function BoardTasksPanel() {
       )}
       <div className="et-panel__list et-panel__list--tight">
         {active.map((t) => (
-          <TaskRow key={t.id} task={t} onOpen={() => setOpen(t)} />
+          <TaskRow key={t.id} task={t} onOpen={() => setOpen(t)} onLocate={() => locate(t)} />
         ))}
       </div>
       {done.length > 0 && (
@@ -73,7 +81,7 @@ export function BoardTasksPanel() {
           {showDone && (
             <div className="et-panel__list et-panel__list--tight">
               {done.map((t) => (
-                <TaskRow key={t.id} task={t} onOpen={() => setOpen(t)} />
+                <TaskRow key={t.id} task={t} onOpen={() => setOpen(t)} onLocate={() => locate(t)} />
               ))}
             </div>
           )}
