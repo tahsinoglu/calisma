@@ -1917,3 +1917,40 @@ button.et-chip:hover {
 :root[data-theme="dark"] .et-seg__item.is-active {
   background: #636366;
 }
+.et-share__hint {
+  margin: 0 0 12px;
+}
+.et-share__list {
+  max-height: 46vh;
+  overflow-y: auto;
+  margin-bottom: 14px;
+}
+.et-invite-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.et-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.et-pill {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--island);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
+}
+.et-pill.is-on {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 500;
+}

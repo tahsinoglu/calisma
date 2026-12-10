@@ -28,12 +28,15 @@ import {
   sidebarLeftIcon,
   tasksIcon,
   unarchiveIcon,
+  usersIcon,
 } from "../../ui/icons";
+import { ProjectShareDialog } from "../workspace/ProjectShareDialog";
 
 type DialogState =
   | { kind: "newProject" }
   | { kind: "renameProject"; project: Project }
   | { kind: "deleteProject"; project: Project; boardCount: number }
+  | { kind: "share"; project: Project }
   | null;
 
 export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSearch: () => void }) {
@@ -115,6 +118,7 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
         ]
       : [
           { label: "Yeni tahta", icon: PlusIcon, onSelect: () => boardActions.addBoard(p.id) },
+          { label: "Paylaş…", icon: usersIcon, onSelect: () => setDialog({ kind: "share", project: p }) },
           { label: "Yeniden adlandır", icon: pencilIcon, onSelect: () => setDialog({ kind: "renameProject", project: p }) },
           {
             label: "Arşivle",
@@ -316,6 +320,7 @@ export function Sidebar({ onCollapse, onSearch }: { onCollapse: () => void; onSe
           }}
         />
       )}
+      {dialog?.kind === "share" && <ProjectShareDialog project={dialog.project} onClose={() => setDialog(null)} />}
       {boardActions.dialogs}
     </nav>
   );

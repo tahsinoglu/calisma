@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { qk, useInvites, useMembers } from "../../lib/queries";
+import { qk, useInvites, useMembers, useProjects } from "../../lib/queries";
+import { inviteByEmail } from "../../lib/invite";
 import { errorText, supabase, type Member } from "../../lib/supabase";
 import { useMember, useWorkspace } from "../../lib/workspace";
 import { ConfirmDialog, PromptDialog } from "../../ui/Dialog";
@@ -24,6 +25,9 @@ export function WorkspaceCard() {
   const members = useMembers();
   const invites = useInvites();
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteProjects, setInviteProjects] = useState<Set<string>>(new Set());
+  const projects = useProjects();
+  const activeProjects = (projects.data ?? []).filter((p) => !p.archived_at);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [renaming, setRenaming] = useState(false);
@@ -49,33 +53,12 @@ export function WorkspaceCard() {
 
   const invite = async (e: React.FormEvent) => {
     e.preventDefault();
-    const email = inviteEmail.trim().toLowerCase();
-    if (!email) return;
+    if (!inviteEmail.trim()) return;
     setBusy(true);
     try {
-      const { data, error } = await supabase.rpc("invite_to_workspace", { p_ws: current.id, p_email: email });
-      if (error) throw error;
-      if (data === "already_member") {
-        toast("Bu kişi zaten ekipte");
-      } else if (data === "added") {
-        toast(`${email} zaten musved kullanıyor, ekibe eklendi`);
-      } else {
-        // Henüz hesabı yok: giriş kodu e-postası gönder. İlk girişte bu ekibe katılır.
-        const { error: mailErr } = await supabase.auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: appUrl + "/" },
-        });
-        if (mailErr) {
-          toast(
-            `Davet kaydedildi ama e-posta gönderilemedi (${mailErr.message}). Adresi kendiniz iletin: ${appUrl}`,
-            "warning",
-            10000,
-          );
-        } else {
-          toast(`${email} davet edildi, giriş e-postası gönderildi`);
-        }
-      }
+      await inviteByEmail(current.id, inviteEmail, [...inviteProjects]);
       setInviteEmail("");
+      setInviteProjects(new Set());
       reloadMembers();
     } catch (err) {
       toast(errorText(err), "error");
@@ -161,7 +144,7 @@ export function WorkspaceCard() {
         )}
       </h2>
       <p className="et-muted">
-        Bu ekibin projelerini, tahtalarını, notlarını ve görevlerini yalnızca aşağıdaki kişiler görür.
+        Yöneticiler tüm projeleri görür; diğer üyeler yalnızca kendileriyle paylaşılan projeleri görür.
         {list.length > 1 && " Diğer ekiplerinize sol üstteki ekip adından geçebilirsiniz."}
       </p>
 
@@ -226,8 +209,41 @@ export function WorkspaceCard() {
             Davet et
           </button>
         </form>
+      ) : null}
+      {isAdmin && activeProjects.length > 0 ? (
+        <div className="et-invite-projects">
+          <span className="et-field__label">Hangi projeleri görsün?</span>
+          <div className="et-chips">
+            {activeProjects.map((p) => {
+              const on = inviteProjects.has(p.id);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={"et-pill" + (on ? " is-on" : "")}
+                  aria-pressed={on}
+                  onClick={() =>
+                    setInviteProjects((prev) => {
+                      const next = new Set(prev);
+                      if (on) next.delete(p.id);
+                      else next.add(p.id);
+                      return next;
+                    })
+                  }
+                >
+                  {on ? "✓ " : ""}
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
+          <span className="et-muted">
+            Hiçbiri seçilmezse kişi ekibe katılır ama hiçbir projeyi görmez; sonra projenin menüsünden “Paylaş…” ile
+            ekleyebilirsiniz.
+          </span>
+        </div>
       ) : (
-        <p className="et-muted">Yeni üye eklemek için ekip yöneticisine yazın.</p>
+        <p className="et-muted">Bir projeye kişi eklemek için kenar çubuğunda projenin menüsünden “Paylaş…”ı seçin.</p>
       )}
       <p className="et-muted et-copy-row">
         Uygulama adresi: <code>{appUrl}</code>

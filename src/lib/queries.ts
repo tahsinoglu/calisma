@@ -17,6 +17,7 @@ export const qk = {
   boards: ["boards"] as const,
   members: ["members"] as const,
   invites: ["invites"] as const,
+  projectMembers: ["projectMembers"] as const,
 };
 
 export function useProjects() {
@@ -83,13 +84,27 @@ export function useInvites() {
   return useQuery({
     queryKey: [...qk.invites, ws],
     queryFn: () =>
-      check<{ email: string; created_at: string }[]>(
+      check<{ email: string; created_at: string; project_ids: string[] }[]>(
         supabase
           .from("workspace_invites")
-          .select("email, created_at")
+          .select("email, created_at, project_ids")
           .eq("workspace_id", ws)
           .order("created_at"),
       ),
+  });
+}
+
+/** Projeye eklenmiş kişiler (yöneticiler ayrıca tüm projeleri görür). */
+export function useProjectMembers(projectId: string | undefined) {
+  return useQuery({
+    queryKey: [...qk.projectMembers, projectId],
+    enabled: !!projectId,
+    queryFn: async () => {
+      const rows = await check<{ user_id: string }[]>(
+        supabase.from("project_members").select("user_id").eq("project_id", projectId!),
+      );
+      return new Set(rows.map((r) => r.user_id));
+    },
   });
 }
 
