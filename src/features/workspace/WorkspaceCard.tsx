@@ -8,7 +8,9 @@ import { useMember, useWorkspace } from "../../lib/workspace";
 import { ConfirmDialog, PromptDialog } from "../../ui/Dialog";
 import { Menu, type MenuItem } from "../../ui/Menu";
 import { toast } from "../../ui/toast";
-import { DotsHorizontalIcon, TrashIcon, copyIcon, logoutIcon, mailIcon, pencilIcon, usersIcon } from "../../ui/icons";
+import { DotsHorizontalIcon, TrashIcon, copyIcon, logoutIcon, mailIcon, paletteIcon, pencilIcon, usersIcon } from "../../ui/icons";
+import { WorkspaceAvatar } from "../../ui/EntityIcon";
+import { IconPicker } from "../../ui/IconPicker";
 
 type Confirm =
   | { kind: "remove"; member: Member }
@@ -31,6 +33,7 @@ export function WorkspaceCard() {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [renaming, setRenaming] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuItem[] } | null>(null);
   const isAdmin = me.role === "admin";
   const appUrl = window.location.origin;
@@ -136,7 +139,15 @@ export function WorkspaceCard() {
   return (
     <section className="et-card" id="ekip">
       <h2 className="et-card__title et-card__title--row">
-        <span>Ekip: {current.name}</span>
+        <span className="et-ws-title">
+          <WorkspaceAvatar ws={current} />
+          Ekip: {current.name}
+        </span>
+        {isAdmin && (
+          <button className="et-icon-btn et-icon-btn--sm" title="Ekip simgesi ve rengi" aria-label="Ekip simgesi ve rengi" onClick={() => setPicking(true)}>
+            {paletteIcon}
+          </button>
+        )}
         {isAdmin && (
           <button className="et-icon-btn et-icon-btn--sm" title="Ekibin adını değiştir" aria-label="Ekibin adını değiştir" onClick={() => setRenaming(true)}>
             {pencilIcon}
@@ -272,6 +283,21 @@ export function WorkspaceCard() {
       </div>
 
       {menu && <Menu anchor={menu.anchor} items={menu.items} onClose={() => setMenu(null)} />}
+      {picking && (
+        <IconPicker
+          title="Ekip simgesi ve rengi"
+          initialIcon={current.icon}
+          initialColor={current.color}
+          letter={current.name.slice(0, 1).toLocaleUpperCase("tr")}
+          onClose={() => setPicking(false)}
+          onSave={async (v) => {
+            setPicking(false);
+            const { error } = await supabase.from("workspaces").update(v).eq("id", current.id);
+            if (error) return toast(errorText(error), "error");
+            await refresh();
+          }}
+        />
+      )}
       {renaming && (
         <PromptDialog
           title="Ekibin adı"

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTaskMutations, useTasks, type Task } from "../../lib/notesTasks";
 import { useMembers } from "../../lib/queries";
+import { useMember } from "../../lib/workspace";
 import { errorText } from "../../lib/supabase";
 import { formatDate, isOverdue } from "../../lib/dates";
 import { toast } from "../../ui/toast";
@@ -23,6 +24,8 @@ export interface CanvasView {
   boxes: Map<string, Box>;
   /** Tek seçili öğe (sürükleme/düzenleme yokken) */
   selectedId: string | null;
+  /** Seçili öğe görsel mi (görev listesi düğmesi yalnız görsellerde) */
+  selectedIsImage: boolean;
 }
 
 const GAP = 14; // öğe ile kart arası (sahne birimi)
@@ -61,7 +64,7 @@ export function CanvasTasks({
     return m;
   }, [tasks.data, boardId]);
 
-  const { zoom, scrollX, scrollY, boxes, selectedId } = view;
+  const { zoom, scrollX, scrollY, boxes, selectedId, selectedIsImage } = view;
   const scale = Math.min(1.4, Math.max(0.6, zoom));
   const ids = useMemo(() => new Set<string>([...byElement.keys(), ...opened]), [byElement, opened]);
   const idsKey = [...ids].sort().join(",");
@@ -78,7 +81,7 @@ export function CanvasTasks({
 
   const cards = zoom < MIN_ZOOM ? [] : [...ids].filter((id) => boxes.has(id));
   const sel = selectedId && boxes.get(selectedId);
-  const showAdd = sel && !ids.has(selectedId!);
+  const showAdd = sel && selectedIsImage && !ids.has(selectedId!);
 
   return (
     <>
@@ -142,6 +145,7 @@ function TaskCard({
 }) {
   const mut = useTaskMutations();
   const members = useMembers();
+  const me = useMember();
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const done = tasks.filter((t) => t.status === "done").length;
@@ -152,7 +156,7 @@ function TaskCard({
     if (!title) return;
     setText("");
     try {
-      await mut.create.mutateAsync({ title, board_id: boardId, element_id: elementId });
+      await mut.create.mutateAsync({ title, board_id: boardId, element_id: elementId, assignee_id: me.user_id });
     } catch (err) {
       toast(errorText(err), "error");
     }

@@ -4,6 +4,8 @@ import { createContext, useContext } from "react";
 
 export interface BoardCtx {
   boardId: string;
+  /** Tahtanın projesi (yüklenmediyse null) */
+  projectId: string | null;
   api: ExcalidrawImperativeAPI | null;
   /** Tuvalde seçili öğe (grup seçiliyse içindeki görsel tercih edilir) */
   selectedElementId: string | null;

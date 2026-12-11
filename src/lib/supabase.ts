@@ -32,6 +32,10 @@ export interface Workspace {
   id: string;
   name: string;
   created_at: string;
+  /** Emoji simge (boşsa adın baş harfi) */
+  icon?: string | null;
+  /** #rrggbb (boşsa marka moru) */
+  color?: string | null;
 }
 
 /** Ekip üyesi: profil + o ekipteki rolü */
@@ -48,6 +52,10 @@ export interface Project {
   name: string;
   position: number;
   archived_at: string | null;
+  /** Emoji simge (boşsa klasör) */
+  icon?: string | null;
+  /** #rrggbb (boşsa varsayılan renk) */
+  color?: string | null;
 }
 
 export interface Board {

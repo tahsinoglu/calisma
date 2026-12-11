@@ -33,7 +33,7 @@ export function TaskDialog({
   const boards = useBoards();
   const projects = useProjects();
   const mut = useTaskMutations();
-  const base: TaskInput = task ?? { status: "todo", assignee_id: null, ...defaults };
+  const base: TaskInput = task ?? { status: "todo", assignee_id: me.user_id, ...defaults };
   const [title, setTitle] = useState(base.title ?? "");
   const [description, setDescription] = useState(base.description ?? "");
   const [assignee, setAssignee] = useState(base.assignee_id ?? "");

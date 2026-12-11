@@ -12,6 +12,7 @@ import { PlusIcon, chevronDownIcon, filterIcon, folderIcon, tasksIcon } from "..
 import { Composer, LAST_PROJECT_KEY, focusComposer } from "./Composer";
 import { TaskDialog } from "./TaskDialog";
 import { TaskRow } from "./TaskRow";
+import { ProjectIcon } from "../../ui/EntityIcon";
 
 type View = "mine" | "all";
 type GroupBy = "project" | "date";
@@ -385,6 +386,7 @@ function ProjectGroup({
   const collapseKey = `et.taskGroupClosed.${id || "none"}`;
   const [closed, setClosed] = useState(() => localStorage.getItem(collapseKey) === "1");
   const openCount = tasks.filter((t) => t.status !== "done").length;
+  const project = useProjects().data?.find((p) => p.id === id);
   return (
     <section className="et-task-group">
       <button
@@ -396,7 +398,7 @@ function ProjectGroup({
         }}
       >
         <span className={"et-row__chevron" + (closed ? " is-closed" : "")}>{chevronDownIcon}</span>
-        <span className="et-task-group__icon">{folderIcon}</span>
+        <span className="et-task-group__icon">{id ? <ProjectIcon project={project} /> : folderIcon}</span>
         {name} <span className="et-muted">{openCount}</span>
       </button>
       {!closed && (

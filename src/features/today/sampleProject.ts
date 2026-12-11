@@ -36,7 +36,7 @@ async function welcomeElements() {
       fillStyle: "solid",
       strokeColor: "#1971c2",
       roundness: { type: 3 },
-      label: { text: "2. Bir öğeyi seç,\n\"Görev listesi\" ile\nyanına görev ekle", fontSize: 18 },
+      label: { text: "2. Görev eklemek için\nG'ye bas ya da\n\"+ Görev\" düğmesine dokun", fontSize: 18 },
     },
     {
       type: "rectangle",

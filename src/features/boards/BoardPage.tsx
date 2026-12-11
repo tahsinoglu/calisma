@@ -30,6 +30,7 @@ import { PlusIcon, backIcon, notesIcon, tasksIcon } from "../../ui/icons";
 import { NotesPanel } from "../notes/NotesPanel";
 import { BoardTasksPanel } from "../tasks/BoardTasksPanel";
 import { CanvasTasks, type Box, type CanvasView } from "../tasks/CanvasTasks";
+import { BoardQuickAdd } from "../tasks/BoardQuickAdd";
 import { useNotes, useTasks } from "../../lib/notesTasks";
 import { ExportButton } from "../export/ExportButton";
 import { BoardTabs } from "./BoardTabs";
@@ -242,6 +243,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
   };
 
   // ── "Altına not ekle": tek görsel seçiliyken ve notu yokken altında küçük düğme ──
+  const [panelOpen, setPanelOpen] = useState(false);
   const [noteChip, setNoteChip] = useState<{ imageId: string; x: number; y: number } | null>(null);
   const chipKey = useRef("");
   const trackNoteChip = (appState: AppState, elements: readonly ExcalidrawElement[]) => {
@@ -321,6 +323,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         zoom: appState.zoom.value,
         boxes,
         selectedId,
+        selectedIsImage: sel?.type === "image",
       });
     },
     [],
@@ -369,8 +372,8 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
     [api, selectedElementId],
   );
   const ctx: BoardCtx = useMemo(
-    () => ({ boardId: board.id, api, selectedElementId, focusElement, describeElement }),
-    [board.id, api, selectedElementId, focusElement, describeElement],
+    () => ({ boardId: board.id, projectId: meta?.project_id ?? null, api, selectedElementId, focusElement, describeElement }),
+    [board.id, meta?.project_id, api, selectedElementId, focusElement, describeElement],
   );
 
   // ── Sağ panel ve adres parametreleri (?panel=notlar|gorevler, ?el=<öğe>) ──
@@ -451,6 +454,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           trackSelection(appState, elements);
           trackNoteChip(appState, elements);
           trackCanvasView(appState, elements);
+          setPanelOpen(appState.openSidebar?.name === PANEL);
           rememberViewport(appState);
         }}
         onImagesInserted={(images) => {
@@ -532,6 +536,11 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         </Sidebar>
       </Excalidraw>
       {canvasView && <CanvasTasks view={canvasView} boardId={board.id} onIds={onCardIds} />}
+      <BoardQuickAdd
+        phone={phone}
+        hidden={panelOpen}
+        linkable={canvasView?.selectedIsImage ? canvasView.selectedId : null}
+      />
       {noteChip && autoNote && (
         <button
           className="et-note-chip"

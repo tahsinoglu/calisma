@@ -23,13 +23,11 @@ import {
   CloseIcon,
   PlusIcon,
   checkIcon,
-  clockIcon,
   folderIcon,
   photoIcon,
   playIcon,
   sparklesIcon,
   sunIcon,
-  userIcon,
 } from "../../ui/icons";
 import { useFocus } from "../focus/Focus";
 import { Composer, focusComposer } from "../tasks/Composer";
@@ -103,11 +101,6 @@ export function TodayPage() {
               </>
             )}
           </div>
-          {today.openList.length > 0 && (
-            <button className="et-focus__primary et-today__go" onClick={() => focus.start(today.openList[0].id)}>
-              <span className="et-focus__check">{playIcon}</span> Odaklan
-            </button>
-          )}
         </section>
 
         <Composer mode="today" />
@@ -146,6 +139,12 @@ export function TodayPage() {
         {today.openList.length > 0 && (
           <section className="et-task-group">
             <div className="et-card et-card--list">{rows(today.openList)}</div>
+            <button className="et-focus-link" onClick={() => focus.start(today.openList[0].id)}>
+              <span className="et-focus-link__icon">{playIcon}</span>
+              <span>
+                Odaklan <span className="et-muted">· sıradaki: {today.openList[0].title}</span>
+              </span>
+            </button>
           </section>
         )}
         {today.total > 0 && today.openList.length === 0 && (
@@ -174,6 +173,37 @@ export function TodayPage() {
 }
 
 // ───────────── Büyük kartlar (Apple Anımsatıcılar tarzı) ─────────────
+// Dolgulu, yumuşak köşeli simgeler (degrade zemin üstünde beyaz)
+const svg = (children: React.ReactNode) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden>
+    {children}
+  </svg>
+);
+const tileIcons = {
+  sun: svg(
+    <>
+      <circle cx="12" cy="12" r="4.6" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+        <rect key={a} x="11" y="1.6" width="2" height="3.6" rx="1" transform={`rotate(${a} 12 12)`} />
+      ))}
+    </>,
+  ),
+  user: svg(
+    <>
+      <circle cx="12" cy="8" r="4.2" />
+      <path d="M4 20.2c0-3.9 3.6-6.4 8-6.4s8 2.5 8 6.4c0 .6-.4.8-1 .8H5c-.6 0-1-.2-1-.8z" />
+    </>,
+  ),
+  clock: svg(
+    <path
+      fillRule="evenodd"
+      d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 4.2a1 1 0 0 0-1 1V12c0 .3.1.5.3.7l3 3a1 1 0 0 0 1.4-1.4L13 11.6V7.7a1 1 0 0 0-1-1z"
+    />,
+  ),
+  folder: svg(
+    <path d="M3 6.8A2.8 2.8 0 0 1 5.8 4h3.3c.7 0 1.4.3 1.9.8L12.4 6h5.8A2.8 2.8 0 0 1 21 8.8v8.4a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 17.2V6.8z" />,
+  ),
+};
 function HomeTiles({ todayOpen }: { todayOpen: number }) {
   const me = useMember();
   const tasks = useTasks();
@@ -203,12 +233,12 @@ function HomeTiles({ todayOpen }: { todayOpen: number }) {
   );
   return (
     <nav className="et-tiles" aria-label="Özet">
-      {tile("/bugun", sunIcon, "sun", "Bugün", todayOpen, () =>
+      {tile("/bugun", tileIcons.sun, "sun", "Bugün", todayOpen, () =>
         document.getElementById("bugun-liste")?.scrollIntoView({ behavior: "smooth", block: "start" }),
       )}
-      {tile("/gorevler", userIcon, "primary", "Bana atanan", mine)}
-      {tile("/gorevler?f=geciken", clockIcon, "red", "Geciken", overdue)}
-      {tile("/tahtalar", folderIcon, "blue", "Projeler", projectCount)}
+      {tile("/gorevler", tileIcons.user, "primary", "Bana atanan", mine)}
+      {tile("/gorevler?f=geciken", tileIcons.clock, "red", "Geciken", overdue)}
+      {tile("/tahtalar", tileIcons.folder, "blue", "Projeler", projectCount)}
     </nav>
   );
 }

@@ -30,7 +30,7 @@ export function useMyWorkspaces(userId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("workspace_members")
-        .select("role, workspace:workspaces(id, name, created_at)")
+        .select("role, workspace:workspaces(id, name, created_at, icon, color)")
         .eq("user_id", userId!);
       if (error) throw error;
       return (data ?? [])

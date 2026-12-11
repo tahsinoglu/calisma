@@ -69,7 +69,9 @@ export function ProjectsPage() {
         <div className="et-project-grid">
           {!boards.isLoading && cards.map((c) => (
             <button key={c.project.id} className="et-project-card" onClick={() => openProject(c)}>
-              <span className="et-tile__icon is-blue">{folderIcon}</span>
+              <span className="et-project-card__icon" style={c.project.color ? { background: c.project.color } : undefined}>
+                {c.project.icon || folderIcon}
+              </span>
               <span className="et-project-card__name">{c.project.name}</span>
               <span className="et-project-card__meta">
                 <span>

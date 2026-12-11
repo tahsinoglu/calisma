@@ -6,6 +6,7 @@ import { errorText } from "../../lib/supabase";
 import { fromLocalInput } from "../../lib/dates";
 import { parseQuickAdd, type ParseKind } from "../../lib/quickParse";
 import { toast } from "../../ui/toast";
+import { ProjectIcon } from "../../ui/EntityIcon";
 import { CloseIcon, DotsHorizontalIcon, PlusIcon, folderIcon, sunIcon, usersIcon } from "../../ui/icons";
 
 export const LAST_PROJECT_KEY = "et.lastTaskProject";
@@ -19,6 +20,54 @@ export function focusComposer() {
 }
 
 type Mode = "today" | "mine" | "all";
+
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isOnScreen = (el: HTMLElement) => {
+  const r = el.getBoundingClientRect();
+  return r.bottom > 0 && r.top < window.innerHeight && r.height > 0;
+};
+
+/**
+ * Eklenen görevin "kutusu": yazı kutusundan kalkar, listedeki yeni satırın yerine düşer.
+ * Satır görünmüyorsa aşağı doğru düşüp kaybolur.
+ */
+function startGhost(from: HTMLInputElement | null, text: string) {
+  if (!from || reduceMotion()) return null;
+  const r = from.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "et-ghost";
+  el.textContent = text;
+  el.style.left = `${r.left - 8}px`;
+  el.style.top = `${r.top - 4}px`;
+  el.style.maxWidth = `${Math.max(r.width, 160)}px`;
+  document.body.appendChild(el);
+  const lift = el.animate(
+    [
+      { transform: "translateY(0) scale(1)", opacity: 0.6 },
+      { transform: "translateY(-4px) scale(1.03)", opacity: 1 },
+    ],
+    { duration: 160, easing: "ease-out", fill: "forwards" },
+  );
+  const done = () => el.remove();
+  setTimeout(done, 2500); // güvenlik
+  return {
+    land(row: HTMLElement | null) {
+      lift.cancel();
+      const target = row && isOnScreen(row) ? row.getBoundingClientRect() : null;
+      const dy = target ? target.top - r.top + 4 + (target.height - r.height) / 2 : 90;
+      const dxx = target ? target.left - r.left + 8 + 34 : 0;
+      el.animate(
+        [
+          { transform: "translate(0, -4px) scale(1.03)", opacity: 1 },
+          { transform: `translate(${dxx * 0.5}px, ${dy * 0.35}px) scale(1)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(${dxx}px, ${dy}px) scale(0.96)`, opacity: target ? 0.15 : 0 },
+        ],
+        { duration: target ? 420 : 360, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" },
+      ).onfinish = done;
+    },
+    cancel: done,
+  };
+}
 
 /**
  * Üstteki ekleme kutusu. Görünen tek etiket Proje; Kişi / Tarih / Bugün "…" arkasında.
@@ -78,13 +127,26 @@ export function Composer({ mode }: { mode: Mode }) {
       assignee_id: who || null,
       due_at: dueValue ? fromLocalInput(dueValue + "T18:00") : null,
     };
+    const ghost = startGhost(input.current, payload.title);
     setTitle("");
     setIgnore(new Set());
     setDue("");
     try {
       const created = await mut.create.mutateAsync(payload);
       if (today) dayMut.add.mutate(created.id);
+      // satır çizilsin, kutu oraya "düşsün"
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const row = document.querySelector<HTMLElement>(`[data-task-id="${created.id}"]`);
+          ghost?.land(row);
+          if (!row || !isOnScreen(row)) {
+            const where = project ? ` · ${project.icon ? project.icon + " " : ""}${project.name}` : "";
+            toast(`Eklendi: ${payload.title}${where}`);
+          }
+        }),
+      );
     } catch (err) {
+      ghost?.cancel();
       toast(errorText(err), "error");
     }
     input.current?.focus();
@@ -137,7 +199,7 @@ export function Composer({ mode }: { mode: Mode }) {
       )}
       <div className="et-composer__props">
         <label className={"et-prop" + (project ? " is-set" : "")}>
-          <span className="et-prop__icon">{folderIcon}</span>
+          <span className="et-prop__icon">{project ? <ProjectIcon project={project} /> : folderIcon}</span>
           <span>{project?.name ?? "Projesiz"}</span>
           <select
             aria-label="Proje"

@@ -8,7 +8,7 @@ import { useNotes, useTasks } from "../../lib/notesTasks";
 import { useBoard } from "../boards/boardContext";
 import { copyMarkdown, exportZip, type ExportInput } from "./claudeExport";
 
-/** Tahtanın sağ üstündeki "Claude için dışa aktar" düğmesi */
+/** Tahtanın sağ üstündeki "Dışa aktar" düğmesi (yapay zekâ araçları ve paylaşım için paket) */
 export function ExportButton({ boardName, projectName }: { boardName: string; projectName: string | null }) {
   const { api, boardId } = useBoard();
   const notes = useNotes();
@@ -66,15 +66,15 @@ export function ExportButton({ boardName, projectName }: { boardName: string; pr
         ref={ref}
         type="button"
         className="sidebar-trigger__label-element et-export-trigger"
-        title="Claude için dışa aktar"
-        aria-label="Claude için dışa aktar"
+        title="Dışa aktar: tahtayı, notları ve görevleri tek dosyada indir"
+        aria-label="Dışa aktar"
         aria-expanded={open}
         disabled={busy}
         onClick={() => setOpen((v) => !v)}
       >
         <div className="sidebar-trigger">
           <div>{ExportIcon}</div>
-          <div className="sidebar-trigger__label et-export-trigger__label">{busy ? "Hazırlanıyor…" : "Claude için"}</div>
+          <div className="sidebar-trigger__label et-export-trigger__label">{busy ? "Hazırlanıyor…" : "Dışa aktar"}</div>
         </div>
       </button>
       {open && ref.current && (

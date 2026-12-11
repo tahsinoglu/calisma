@@ -188,7 +188,7 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
 - **Tema:** varsayılan açık. Ayarlar → Görünüm: Açık / Koyu / Sistem (cihazda `et.theme`). `index.html`'deki
   küçük betik temayı sayfa çizilmeden uygular (`<html data-theme>`), renkler `src/styles/global.css` başında.
 - **Tuvaldeki görevler** (`src/features/tasks/CanvasTasks.tsx`): bir öğe (ör. ekran görüntüsü) seçilince sağında
-  "Görev listesi" düğmesi çıkar; açılan kartta Enter ile görev eklenir, daire ile işaretlenir, başlığa dokununca
+  (yalnız görseller) "Görev listesi" düğmesi çıkar; açılan kartta Enter ile görev eklenir, daire ile işaretlenir, başlığa dokununca
   ayrıntı (kişi, tarih, hatırlatma) açılır. Kart tuvalle kayar/büyür; görevler `element_id` ile öğeye bağlıdır.
   Yan paneldeki hızlı ekleme, seçili öğeye otomatik bağlanır; bağlı görevlerde "Tuvalde göster" düğmesi var.
   Kartlar dışa aktarılan resimde görünmez (tuval öğesi değil, üstte duran bir katman).
@@ -231,3 +231,21 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
   (Bugüne al / Gerek yok). 18:00'den sonra **Günün özeti**: bugün ve bu hafta biten iş sayısı, odak süresi
   (odak süresinin günlük dökümü bu cihazda tutulur: `et.focusLog`; görev başına toplam veritabanında).
 - Bu turda veritabanı değişikliği yok.
+
+### 15. Animasyonlar, simgeler, tahtada hızlı görev
+- **Veritabanı:** `supabase/migrations/20261216000013_simgeler.sql` (uygulandı): `projects.icon/color`,
+  `workspaces.icon/color`. Simge 1–16 karakter (emoji), renk `#rrggbb`. Projeyi her üye, ekibi yalnız yönetici değiştirir.
+- **Simge seçici** (`src/ui/IconPicker.tsx`, `src/ui/EntityIcon.tsx`): kenar çubuğunda proje menüsü →
+  "Simge ve renk…"; ekip menüsü → "Ekip simgesi ve rengi…". Simge görev satırlarında, Görevler gruplarında,
+  Tahtalar kartlarında görünür.
+- **Animasyonlar:** kaydırınca satır kenara uçar, renk ve etiket belirginleşir, toast çıkar. Görev eklenince yazılan
+  metin küçük bir kutu olarak listedeki yerine düşer (`Composer.tsx` → `startGhost`). Sekmeli düğmelerde kayan
+  seçim (`Segmented.tsx`). Hareket azaltma ayarı açık cihazlarda animasyonlar kapalı.
+- Bugün ekranında yeni dolgulu simgeler; büyük "Odaklan" düğmesi yerine listenin altında sade bir bağlantı.
+- Tahtadaki "Claude için" düğmesinin adı **Dışa aktar** oldu (işlev aynı).
+- **Tahtada hızlı görev** (`src/features/tasks/BoardQuickAdd.tsx`): bilgisayarda sağ altta "Görev ekle" (kısayol
+  **G**, yazı yazarken çalışmaz), telefonda mor "+ Görev" düğmesi. Görev bu tahtaya ve **bana atanır**; "Bugün"
+  ile bugün listesine de girer; bir görsel seçiliyse ona bağlanabilir. Yan panel açıkken gizlenir.
+- Tahtadan (yan panel, tuval kartı, hızlı kutu) eklenen görevler artık varsayılan olarak bana atanır, böylece
+  Görevler → "Bana atanan"da aynı projenin altında görünür. Yan panelde "Projenin diğer görevleri" de listelenir.
+- Tuvaldeki "Görev listesi" düğmesi yalnız **görseller** seçilince çıkar (metin ve şekillerde çıkmaz).

@@ -18,7 +18,7 @@ import {
   archiveIcon,
   boardIcon,
   chevronDownIcon,
-  folderIcon,
+  paletteIcon,
   folderPlusIcon,
   logoutIcon,
   moveIcon,
@@ -32,12 +32,15 @@ import {
   sunIcon,
 } from "../../ui/icons";
 import { ProjectShareDialog } from "../workspace/ProjectShareDialog";
+import { ProjectIcon } from "../../ui/EntityIcon";
+import { IconPicker } from "../../ui/IconPicker";
 
 type DialogState =
   | { kind: "newProject" }
   | { kind: "renameProject"; project: Project }
   | { kind: "deleteProject"; project: Project; boardCount: number }
   | { kind: "share"; project: Project }
+  | { kind: "icon"; project: Project }
   | null;
 
 export function Sidebar({
@@ -130,6 +133,7 @@ export function Sidebar({
       : [
           { label: "Yeni tahta", icon: PlusIcon, onSelect: () => boardActions.addBoard(p.id) },
           { label: "Paylaş…", icon: usersIcon, onSelect: () => setDialog({ kind: "share", project: p }) },
+          { label: "Simge ve renk…", icon: paletteIcon, onSelect: () => setDialog({ kind: "icon", project: p }) },
           { label: "Yeniden adlandır", icon: pencilIcon, onSelect: () => setDialog({ kind: "renameProject", project: p }) },
           {
             label: "Arşivle",
@@ -237,7 +241,7 @@ export function Sidebar({
               onKeyDown={(e) => e.key === "Enter" && openProject(p)}
               onContextMenu={(e) => openMenu(e, projectMenu(p))}
             >
-              <span className="et-row__icon">{folderIcon}</span>
+              <span className="et-row__icon"><ProjectIcon project={p} /></span>
               <span className="et-row__name" title={p.name}>
                 {p.name}
               </span>
@@ -268,7 +272,7 @@ export function Sidebar({
               <div className="et-tree__children">
                 {archivedProjects.map((p) => (
                   <div key={p.id} className="et-row is-archived" onContextMenu={(e) => openMenu(e, projectMenu(p))}>
-                    <span className="et-row__icon">{folderIcon}</span>
+                    <span className="et-row__icon"><ProjectIcon project={p} /></span>
                     <span className="et-row__name">{p.name}</span>
                     <span className="et-row__actions">
                       <button className="et-icon-btn et-icon-btn--sm" aria-label="Seçenekler" onClick={(e) => openMenu(e, projectMenu(p))}>
@@ -316,6 +320,18 @@ export function Sidebar({
           confirmLabel="Oluştur"
           onClose={() => setDialog(null)}
           onSubmit={createProject}
+        />
+      )}
+      {dialog?.kind === "icon" && (
+        <IconPicker
+          title={`${dialog.project.name}: simge ve renk`}
+          initialIcon={dialog.project.icon}
+          initialColor={dialog.project.color}
+          onClose={() => setDialog(null)}
+          onSave={(v) => {
+            run(mut.setProjectIcon.mutateAsync({ id: dialog.project.id, ...v }));
+            setDialog(null);
+          }}
         />
       )}
       {dialog?.kind === "renameProject" && (

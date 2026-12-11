@@ -101,6 +101,14 @@ export type TaskInput = Partial<
   Omit<Task, "id" | "created_at" | "updated_at" | "completed_at" | "created_by" | "reminded_at" | "focus_seconds">
 >;
 
+// Yeni eklenen görevler: satır ilk kez çizilirken "düşme" animasyonu oynar
+const newTasks = new Set<string>();
+export const markNewTask = (id: string) => {
+  newTasks.add(id);
+  setTimeout(() => newTasks.delete(id), 3000);
+};
+export const consumeNewTask = (id: string) => newTasks.delete(id);
+
 export function useTaskMutations() {
   const qc = useQueryClient();
   const ws = useWsId();
@@ -109,7 +117,10 @@ export function useTaskMutations() {
     create: useMutation({
       mutationFn: (t: TaskInput & { title: string }) =>
         check<Task>(supabase.from("tasks").insert({ ...t, workspace_id: ws }).select("*").single()),
-      onSuccess: (task) => qc.setQueryData<Task[]>(["tasks", ws], (old) => [...(old ?? []), task]),
+      onSuccess: (task) => {
+        markNewTask(task.id);
+        qc.setQueryData<Task[]>(["tasks", ws], (old) => [...(old ?? []), task]);
+      },
       onSettled: done,
     }),
     update: useMutation({
