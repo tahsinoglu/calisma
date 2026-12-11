@@ -251,3 +251,5 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
 - Tuvaldeki "Görev listesi" düğmesi yalnız **görseller** seçilince çıkar (metin ve şekillerde çıkmaz).
 - Telefonda tahtadaki "+ Görev" düğmesi sade beyaz, geri al satırının hizasında. Ana ekran uygulamasında
   (iOS 26) durum çubuğunun altı bulanık görünmesin diye üstte zemin renginde ince şerit var (`.et-statusbar-fill`).
+- Telefonda pencereler (Yeni proje vb.) ekranın üstünde açılır ve klavye açılınca görünür alana sığar
+  (`visualViewport` → `--vvh`). Pencerelerdeki yazı kutularında tarayıcının otomatik doldurması kapalı.

@@ -4074,3 +4074,15 @@ body:has(.board-page) .et-focus-pill {
   background: var(--bg);
   pointer-events: none;
 }
+
+/* Telefon: pencere üstte dursun, klavye düğmeleri kapatmasın */
+@media (max-width: 767px) {
+  .et-dialog__backdrop {
+    place-items: start center;
+    height: var(--vvh, 100dvh);
+    padding-top: calc(16px + var(--safe-top));
+  }
+  .et-dialog {
+    max-height: calc(var(--vvh, 100dvh) - 32px - var(--safe-top));
+  }
+}

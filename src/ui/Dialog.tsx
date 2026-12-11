@@ -13,6 +13,25 @@ export function Dialog({
   onClose: () => void;
   width?: number;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  // iPhone: "Kişiyi Otomatik Doldur" çıkmasın; klavye açılınca pencere görünür alanda kalsın
+  useEffect(() => {
+    box.current
+      ?.querySelectorAll<HTMLInputElement>("input:not([type]), input[type=text], input[type=search]")
+      .forEach((el) => {
+        if (!el.getAttribute("autocomplete")) el.setAttribute("autocomplete", "off");
+        el.setAttribute("data-1p-ignore", "");
+      });
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const fit = () => document.documentElement.style.setProperty("--vvh", `${vv.height}px`);
+    fit();
+    vv.addEventListener("resize", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      document.documentElement.style.removeProperty("--vvh");
+    };
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -26,7 +45,7 @@ export function Dialog({
 
   return createPortal(
     <div className="et-dialog__backdrop" data-prevent-outside-click onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="et-dialog" role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }}>
+      <div ref={box} className="et-dialog" role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }}>
         <h2 className="et-dialog__title">{title}</h2>
         {children}
       </div>
@@ -105,9 +124,12 @@ export function PromptDialog({
   return (
     <Dialog title={title} onClose={onClose}>
       <form onSubmit={submit}>
-        {label && <label className="et-field__label">{label}</label>}
+        {label && <div className="et-field__label">{label}</div>}
         <input
           ref={ref}
+          aria-label={label ?? title}
+          autoComplete="off"
+          name="et-baslik"
           className="et-input"
           value={value}
           onChange={(e) => setValue(e.target.value)}
