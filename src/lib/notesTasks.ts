@@ -65,8 +65,8 @@ export function useTasks() {
           .from("tasks")
           .select("*")
           .eq("workspace_id", ws)
-          .order("due_at", { ascending: true, nullsFirst: false })
-          .order("created_at"),
+          // en son eklenen en üstte (tarih grupları kendi içinde son tarihe göre sıralanır)
+          .order("created_at", { ascending: false }),
       ),
   });
 }
@@ -119,7 +119,7 @@ export function useTaskMutations() {
         check<Task>(supabase.from("tasks").insert({ ...t, workspace_id: ws }).select("*").single()),
       onSuccess: (task) => {
         markNewTask(task.id);
-        qc.setQueryData<Task[]>(["tasks", ws], (old) => [...(old ?? []), task]);
+        qc.setQueryData<Task[]>(["tasks", ws], (old) => [task, ...(old ?? [])]);
       },
       onSettled: done,
     }),
@@ -157,7 +157,7 @@ export function useMyDay() {
     queryKey: ["myDay", todayStr()],
     queryFn: () =>
       check<MyDayItem[]>(
-        supabase.from("my_day").select("task_id, day, position").eq("day", todayStr()).order("position"),
+        supabase.from("my_day").select("task_id, day, position").eq("day", todayStr()).order("position", { ascending: false }),
       ),
   });
 }
@@ -176,8 +176,8 @@ export function useMyDayMutations() {
         ),
       onMutate: (taskId) =>
         qc.setQueryData<MyDayItem[]>(key, (old) => [
-          ...(old ?? []).filter((i) => i.task_id !== taskId),
           { task_id: taskId, day: todayStr(), position: Date.now() / 1000 },
+          ...(old ?? []).filter((i) => i.task_id !== taskId),
         ]),
       onSettled: done,
     }),

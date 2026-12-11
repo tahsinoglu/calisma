@@ -101,6 +101,8 @@ function TasksList() {
       }
     }
     g.Bitti.sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
+    // tarihli gruplarda en yakın tarih üstte
+    for (const k of ["Gecikmiş", "Bugün", "Yakında"] as const) g[k]?.sort((a, b) => (a.due_at ?? "").localeCompare(b.due_at ?? ""));
     return Object.entries(g).filter(([, list]) => list.length);
   }, [filtered]);
 

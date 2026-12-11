@@ -109,7 +109,8 @@ export class AutoNoteController {
     const appState = this.api.getAppState();
     const zoom = appState.zoom.value;
     const groupId = randomId();
-    const fontSize = appState.currentItemFontSize;
+    // Yazı görselin genişliğine göre: satıra ~24 harf sığacak, okunur boyut (küçük görselde en az seçili boyut)
+    const fontSize = Math.round(Math.min(160, Math.max(appState.currentItemFontSize, image.width / 24)));
     const text = newTextElement({
       x: image.x,
       y: image.y + image.height + GAP / Math.max(zoom, 0.1),

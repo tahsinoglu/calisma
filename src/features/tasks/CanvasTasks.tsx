@@ -63,7 +63,9 @@ export function CanvasTasks({
       m.set(t.element_id, list);
     }
     // açıklar üstte, bitenler altta
-    for (const list of m.values()) list.sort((a, b) => Number(a.status === "done") - Number(b.status === "done"));
+    // kart bir yapılacaklar listesi: ekleme kutusu altta olduğu için eskiden yeniye
+    for (const list of m.values())
+      list.sort((a, b) => Number(a.status === "done") - Number(b.status === "done") || a.created_at.localeCompare(b.created_at));
     return m;
   }, [tasks.data, boardId]);
 

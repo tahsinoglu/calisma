@@ -280,3 +280,9 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
   - `python3 scripts/claude_inbox.py get <id>` — paketi `gelen/<id>/` içine açar (git dışı), durumu "çalışıyor" yapar
   - `python3 scripts/claude_inbox.py done <id> --summary "..." --tasks <görev-id>,...` — tamamlandı + görevler bitti
 - Oturuma "**<bağlantı adı> gelen kutusuna bak**" demek yeterli; istenirse zamanlanmış görevle düzenli baktırılabilir.
+
+### 18. Not boyutu ve görev sırası
+- Görsel yapıştırınca altına açılan notun yazı boyutu görselin genişliğine göre ayarlanır (genişlik / 24,
+  en az seçili yazı boyutu, en çok 160) — büyük ekran görüntülerinde de okunur (`autoNote.ts`).
+- Görev listelerinde en son eklenen en üstte (Görevler, Bugün listesi, tahta paneli). Tarih gruplarında
+  (Gecikmiş/Bugün/Yakında) en yakın tarih üstte; görselin yanındaki görev kartı eskiden yeniye kalır.
