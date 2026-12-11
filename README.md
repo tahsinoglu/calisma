@@ -249,3 +249,5 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
 - Tahtadan (yan panel, tuval kartı, hızlı kutu) eklenen görevler artık varsayılan olarak bana atanır, böylece
   Görevler → "Bana atanan"da aynı projenin altında görünür. Yan panelde "Projenin diğer görevleri" de listelenir.
 - Tuvaldeki "Görev listesi" düğmesi yalnız **görseller** seçilince çıkar (metin ve şekillerde çıkmaz).
+- Telefonda tahtadaki "+ Görev" düğmesi sade beyaz, geri al satırının hizasında. Ana ekran uygulamasında
+  (iOS 26) durum çubuğunun altı bulanık görünmesin diye üstte zemin renginde ince şerit var (`.et-statusbar-fill`).

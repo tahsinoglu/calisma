@@ -30,6 +30,7 @@ export function App() {
           <Gate />
         </BrowserRouter>
         <Toaster />
+        <div className="et-statusbar-fill" aria-hidden />
       </AuthProvider>
     </QueryClientProvider>
   );

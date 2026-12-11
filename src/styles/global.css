@@ -3722,11 +3722,19 @@ body:has(.board-page) .et-focus-pill {
 }
 .et-proj-folder {
   display: inline-grid;
+  flex: none;
   place-items: center;
+  width: 16px;
+  height: 16px;
 }
-.et-proj-folder svg {
+.et-proj-folder svg,
+.et-task-group__icon .et-proj-folder svg {
   width: 100%;
   height: 100%;
+}
+.et-task__board-icon .et-proj-folder {
+  width: 12px;
+  height: 12px;
 }
 .et-row__icon .et-emoji {
   font-size: 15px;
@@ -3928,19 +3936,19 @@ body:has(.board-page) .et-focus-pill {
   text-align: center;
 }
 .et-qtask-fab {
-  right: 14px;
-  bottom: calc(132px + env(safe-area-inset-bottom));
+  right: var(--qtask-right, 112px);
+  bottom: var(--qtask-bottom, 70px);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 44px;
-  padding: 0 16px 0 12px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--primary);
-  color: #fff;
-  font: 600 14px var(--font-ui);
-  box-shadow: 0 6px 18px rgba(94, 92, 230, 0.35);
+  gap: 3px;
+  height: 34px;
+  padding: 0 11px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--island);
+  color: var(--primary);
+  font: 600 13px var(--font-ui);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 .et-qtask-fab:active {
   transform: scale(0.95);
@@ -4055,4 +4063,14 @@ body:has(.board-page) .et-focus-pill {
   white-space: nowrap;
   text-overflow: ellipsis;
   animation: et-qtask-in 0.2s ease;
+}
+
+/* iOS 26: ana ekran uygulamasında durum çubuğunun altı bulanık görünmesin, düz zemin */
+.et-statusbar-fill {
+  position: fixed;
+  z-index: 1000;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  pointer-events: none;
 }
