@@ -302,8 +302,11 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
   `admin-notify` (push-tick ile aynı `PUSH_CRON_SECRET` sırrıyla korunur) → Resend. Resend anahtarı ve alıcı
   panelin Ayarlar sekmesinden girilir (`admin_settings`, istemciye geri dönmez). Yayın:
   `curl -X POST "https://api.supabase.com/v1/projects/<ref>/functions/deploy?slug=admin-notify" -H "Authorization: Bearer <token>" --form-string 'metadata={"entrypoint_path":"index.ts","name":"admin-notify","verify_jwt":false}' -F "file=@supabase/functions/admin-notify/index.ts"`
-- **Claude'a gönder → başka depodaki oturum:** Gönderince pencerede hazır bir metin çıkar ("Metni kopyala"); o
-  metin ilgili Claude oturumuna yapıştırılır. Metin, betiği herkese açık `claude-araclar` kovasından indirir
-  (`.../storage/v1/object/public/claude-araclar/claude_inbox.py`, içinde gizli bilgi yok) ve `get`/`done`
-  komutlarını verir. Betik değişince kovaya yeniden yüklenmeli. Oturumun ortamında `api.supabase.com` için Supabase
-  erişim token'ı tanımlı olmalı (Default ortamında var). Geçmiş penceresinde de "Claude metnini kopyala" var.
+- **Claude'a gönder → herhangi bir Claude oturumu (herkes için):** Gönderince pencerede hazır bir metin çıkar
+  ("Metni kopyala"); kullanıcı onu kendi Claude Code oturumuna yapıştırır. Metin yalnız `curl` kullanır: Edge
+  Function `claude-inbox` pakete özel `access_key` ile (`x-inbox-key` başlığı) zip'i verir ve `POST` ile
+  "tamamlandı" + özet + görevleri işaretler (`supabase/migrations/20261219000016_claude_anahtar.sql`,
+  `supabase/functions/claude-inbox/index.ts`, JWT doğrulaması kapalı, yayın komutu admin-notify ile aynı). Anahtar
+  yalnız o paketi açar; paket bitince/iptal edilince ya da 14 gün sonra geçersiz. Bulut oturumunda ağ kısıtlıysa
+  `cdyvutzblzepvwkjcwhg.supabase.co` izinli olmalı. `scripts/claude_inbox.py` (proje sahibi için, yönetim token'ıyla)
+  çalışmaya devam eder.

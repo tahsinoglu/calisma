@@ -62,6 +62,8 @@ export interface Project {
 
 export type ClaudeStatus = "sent" | "working" | "done" | "cancelled";
 export interface ClaudeRequest {
+  /** Pakete özel erişim anahtarı (claude-inbox fonksiyonu) */
+  access_key: string;
   id: string;
   workspace_id: string;
   project_id: string;

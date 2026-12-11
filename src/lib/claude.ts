@@ -86,24 +86,26 @@ export const CLAUDE_STATUS_LABEL: Record<ClaudeRequest["status"], string> = {
   cancelled: "İptal edildi",
 };
 
-/** Herkese açık betik adresi (Supabase Storage, "claude-araclar" kovası; içinde gizli bilgi yok) */
-const INBOX_SCRIPT =
-  "https://cdyvutzblzepvwkjcwhg.supabase.co/storage/v1/object/public/claude-araclar/claude_inbox.py";
+const INBOX_API = "https://cdyvutzblzepvwkjcwhg.supabase.co/functions/v1/claude-inbox";
 
-/** Claude oturumuna yapıştırılacak hazır talimat: paketi indirir, işi yapar, bitince tamamlandı işaretler */
-export function claudePrompt(r: Pick<ClaudeRequest, "id" | "board_name" | "target">): string {
-  const id = r.id.slice(0, 8);
+/**
+ * Claude oturumuna yapıştırılacak hazır talimat. Pakete özel anahtar yalnız bu paketi açar
+ * (Edge Function claude-inbox); kurulum, hesap ya da token gerekmez, yalnız curl.
+ */
+export function claudePrompt(r: Pick<ClaudeRequest, "id" | "board_name" | "target" | "access_key">): string {
+  const dir = `/tmp/musved-${r.id.slice(0, 8)}`;
+  const h = `-H "x-inbox-key: ${r.access_key}"`;
   return [
-    `musved'den iş paketi geldi: "${r.board_name}" (${r.target}, kimlik ${id}).`,
+    `musved'den iş paketi geldi: "${r.board_name}" (${r.target}).`,
     "",
     "1) Paketi indir ve aç:",
-    `curl -sf ${INBOX_SCRIPT} -o /tmp/claude_inbox.py && python3 /tmp/claude_inbox.py get ${id}`,
+    `mkdir -p ${dir} && cd ${dir} && curl -sSf ${h} "${INBOX_API}?id=${r.id}" -o paket.zip && (unzip -oq paket.zip || python3 -m zipfile -e paket.zip .)`,
     "",
-    "2) Açılan klasördeki notlar.md'yi ve görselleri incele. \"Claude'a not\" ve görevlerdeki istekleri bu depoda uygula, test et, commit'le.",
+    "2) Klasördeki notlar.md'yi ve görselleri incele. \"Claude'a not\" ve görevlerdeki istekleri bu depoda uygula, test et, commit'le. Paket dosyalarını depoya ekleme.",
     "",
-    "3) Bitince musved'de tamamlandı işaretle (bitirdiğin görevlerin kimlikleri notlar.md'de yazıyor):",
-    `python3 /tmp/claude_inbox.py done ${id} --summary "kısa özet" --tasks gorev-kimlik-1,gorev-kimlik-2`,
+    "3) Bitince musved'e bildir (tasks: bitirdiğin görevlerin notlar.md'deki kimlikleri):",
+    `curl -sSf ${h} -H "Content-Type: application/json" "${INBOX_API}" -d '{"id":"${r.id}","summary":"kısa özet","tasks":["gorev-kimligi"]}'`,
     "",
-    "Not: Betik api.supabase.com'a ortamdaki Supabase erişim token'ıyla bağlanır.",
+    "Ağ izni gerekirse cdyvutzblzepvwkjcwhg.supabase.co adresine izin iste.",
   ].join("\n");
 }

@@ -86,8 +86,8 @@ export function SendToClaudeDialog({
             onChange={(e) => setTarget(e.target.value)}
           />
           <span className="et-muted et-claude-send__help">
-            Bu projenin paketleri bu adla işaretlenir. Gönderince çıkan hazır metni ilgili Claude oturumuna
-            yapıştırman yeterli.
+            Paketler bu adla işaretlenir. Gönderince çıkan hazır metni kendi Claude oturumuna (Claude Code: web,
+            masaüstü ya da terminal) yapıştırman yeterli; kurulum gerekmez.
           </span>
         </label>
 
