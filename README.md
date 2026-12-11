@@ -302,3 +302,8 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
   `admin-notify` (push-tick ile aynı `PUSH_CRON_SECRET` sırrıyla korunur) → Resend. Resend anahtarı ve alıcı
   panelin Ayarlar sekmesinden girilir (`admin_settings`, istemciye geri dönmez). Yayın:
   `curl -X POST "https://api.supabase.com/v1/projects/<ref>/functions/deploy?slug=admin-notify" -H "Authorization: Bearer <token>" --form-string 'metadata={"entrypoint_path":"index.ts","name":"admin-notify","verify_jwt":false}' -F "file=@supabase/functions/admin-notify/index.ts"`
+- **Claude'a gönder → başka depodaki oturum:** Gönderince pencerede hazır bir metin çıkar ("Metni kopyala"); o
+  metin ilgili Claude oturumuna yapıştırılır. Metin, betiği herkese açık `claude-araclar` kovasından indirir
+  (`.../storage/v1/object/public/claude-araclar/claude_inbox.py`, içinde gizli bilgi yok) ve `get`/`done`
+  komutlarını verir. Betik değişince kovaya yeniden yüklenmeli. Oturumun ortamında `api.supabase.com` için Supabase
+  erişim token'ı tanımlı olmalı (Default ortamında var). Geçmiş penceresinde de "Claude metnini kopyala" var.

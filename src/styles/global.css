@@ -4382,3 +4382,19 @@ span.is-light {
     animation: none;
   }
 }
+
+/* Claude'a gönderildi: yapıştırılacak metin */
+.et-claude-sent__lead {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.et-claude-sent__text {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px !important;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.et-claude-item__actions {
+  flex-wrap: wrap;
+}

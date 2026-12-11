@@ -4,14 +4,14 @@
   python3 scripts/claude_inbox.py list [--target AD] [--all]
       Bekleyen (gönderildi / çalışılıyor) paketleri listeler.
   python3 scripts/claude_inbox.py get <id> [--dir KLASOR]
-      Paketi indirir ve açar (varsayılan: gelen/<id>), durumu "çalışılıyor" yapar.
+      Paketi indirir ve açar (varsayılan: /tmp/musved-gelen/<id>), durumu "çalışılıyor" yapar.
   python3 scripts/claude_inbox.py done <id> --summary "yapılanlar" [--tasks id1,id2]
       Durumu "tamamlandı" yapar, özeti yazar; verilen görevleri "bitti" işaretler.
 
 Erişim: Supabase Management API (SUPABASE_ACCESS_TOKEN; bulut oturumunda vekil sunucu ekler).
 Paket dosyası için servis anahtarı her çalıştırmada API'den okunur; hiçbir yere yazılmaz/yazdırılmaz.
 """
-import io, json, os, re, sys, urllib.request, zipfile
+import io, json, os, re, sys, tempfile, urllib.request, zipfile
 
 REF = os.environ.get("SUPABASE_REF", "cdyvutzblzepvwkjcwhg")
 TOKEN = os.environ.get("SUPABASE_ACCESS_TOKEN", "proxyinjected")
@@ -101,7 +101,8 @@ elif cmd == "get":
         headers={"apikey": svc, "Authorization": "Bearer " + svc},
         raw=True,
     )
-    out = arg("--dir", os.path.join("gelen", r["id"][:8]))
+    # Varsayılan geçici klasör: başka bir depoda çalışırken depoya dosya düşmesin
+    out = arg("--dir", os.path.join(tempfile.gettempdir(), "musved-gelen", r["id"][:8]))
     os.makedirs(out, exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for n in z.namelist():  # yalnızca klasörün içine yaz

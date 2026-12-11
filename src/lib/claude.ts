@@ -85,3 +85,25 @@ export const CLAUDE_STATUS_LABEL: Record<ClaudeRequest["status"], string> = {
   done: "Tamamlandı",
   cancelled: "İptal edildi",
 };
+
+/** Herkese açık betik adresi (Supabase Storage, "claude-araclar" kovası; içinde gizli bilgi yok) */
+const INBOX_SCRIPT =
+  "https://cdyvutzblzepvwkjcwhg.supabase.co/storage/v1/object/public/claude-araclar/claude_inbox.py";
+
+/** Claude oturumuna yapıştırılacak hazır talimat: paketi indirir, işi yapar, bitince tamamlandı işaretler */
+export function claudePrompt(r: Pick<ClaudeRequest, "id" | "board_name" | "target">): string {
+  const id = r.id.slice(0, 8);
+  return [
+    `musved'den iş paketi geldi: "${r.board_name}" (${r.target}, kimlik ${id}).`,
+    "",
+    "1) Paketi indir ve aç:",
+    `curl -sf ${INBOX_SCRIPT} -o /tmp/claude_inbox.py && python3 /tmp/claude_inbox.py get ${id}`,
+    "",
+    "2) Açılan klasördeki notlar.md'yi ve görselleri incele. \"Claude'a not\" ve görevlerdeki istekleri bu depoda uygula, test et, commit'le.",
+    "",
+    "3) Bitince musved'de tamamlandı işaretle (bitirdiğin görevlerin kimlikleri notlar.md'de yazıyor):",
+    `python3 /tmp/claude_inbox.py done ${id} --summary "kısa özet" --tasks gorev-kimlik-1,gorev-kimlik-2`,
+    "",
+    "Not: Betik api.supabase.com'a ortamdaki Supabase erişim token'ıyla bağlanır.",
+  ].join("\n");
+}

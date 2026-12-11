@@ -4,7 +4,7 @@ import { toast } from "../../ui/toast";
 import { checkIcon, sparklesIcon } from "../../ui/icons";
 import { errorText, type ClaudeRequest, type Project } from "../../lib/supabase";
 import { useTreeMutations } from "../../lib/queries";
-import { CLAUDE_STATUS_LABEL, useClaudeRequests, useSendToClaude, useSetClaudeStatus } from "../../lib/claude";
+import { CLAUDE_STATUS_LABEL, claudePrompt, useClaudeRequests, useSendToClaude, useSetClaudeStatus } from "../../lib/claude";
 import { formatDateTime } from "../../lib/dates";
 import { buildZip, type ExportInput, type PackageOptions } from "./claudeExport";
 
@@ -39,6 +39,7 @@ export function SendToClaudeDialog({
   const send = useSendToClaude(boardId);
   const tree = useTreeMutations();
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<ClaudeRequest | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +52,7 @@ export function SendToClaudeDialog({
     try {
       if (t !== project.claude_target) await tree.setProjectClaudeTarget.mutateAsync({ id: project.id, target: t });
       const { zip, images } = await buildZip({ ...base, opts });
-      await send.mutateAsync({
+      const r = await send.mutateAsync({
         projectId: project.id,
         boardName,
         target: t,
@@ -59,8 +60,8 @@ export function SendToClaudeDialog({
         options: { notes, tasks, skipDone, images },
         zip,
       });
-      toast(`✓ Claude'a gönderildi (${t})`);
-      onClose();
+      setSent(r);
+      setBusy(false);
     } catch (err) {
       toast(
         err instanceof Error && err.message === "Tahta boş" ? "Tahta boş, gönderilecek bir şey yok" : "Gönderilemedi: " + errorText(err),
@@ -69,6 +70,8 @@ export function SendToClaudeDialog({
       setBusy(false);
     }
   };
+
+  if (sent) return <SentDialog req={sent} onClose={onClose} />;
 
   return (
     <Dialog title="Claude'a gönder" onClose={onClose} width={440}>
@@ -83,8 +86,8 @@ export function SendToClaudeDialog({
             onChange={(e) => setTarget(e.target.value)}
           />
           <span className="et-muted et-claude-send__help">
-            Bu projenin paketleri bu ada gider. Claude oturumuna "<b>{target.trim() || "…"}</b> gelen kutusuna bak" demen
-            yeterli.
+            Bu projenin paketleri bu adla işaretlenir. Gönderince çıkan hazır metni ilgili Claude oturumuna
+            yapıştırman yeterli.
           </span>
         </label>
 
@@ -138,6 +141,37 @@ export function SendToClaudeDialog({
   );
 }
 
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("✓ Kopyalandı. Claude oturumuna yapıştır.");
+  } catch {
+    toast("Kopyalanamadı; metni seçip elle kopyala", "error");
+  }
+}
+
+/** Gönderimden sonra: Claude oturumuna yapıştırılacak hazır metin */
+function SentDialog({ req, onClose }: { req: ClaudeRequest; onClose: () => void }) {
+  const text = claudePrompt(req);
+  return (
+    <Dialog title="✓ Claude'a gönderildi" onClose={onClose} width={520}>
+      <p className="et-muted et-claude-sent__lead">
+        Şimdi <b>{req.target}</b> projesinin Claude oturumunu aç ve bu metni yapıştır. Claude paketi indirir, işi yapar,
+        bitince burada "Tamamlandı" görünür.
+      </p>
+      <textarea className="et-input et-textarea et-claude-sent__text" readOnly rows={9} value={text} onFocus={(e) => e.target.select()} />
+      <div className="et-dialog__actions">
+        <button type="button" className="et-btn" onClick={onClose}>
+          Kapat
+        </button>
+        <button type="button" className="et-btn et-btn--primary" onClick={() => copyText(text)}>
+          Metni kopyala
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
 /** Tahtanın sağ üstünde son gönderimin durumu; dokununca geçmiş ve iptal/tamamlandı */
 export function ClaudeStatusPill({ boardId }: { boardId: string }) {
   const reqs = useClaudeRequests(boardId);
@@ -173,6 +207,9 @@ export function ClaudeStatusPill({ boardId }: { boardId: string }) {
                 {r.result && <p className="et-claude-item__result">{r.result}</p>}
                 {(r.status === "sent" || r.status === "working") && (
                   <div className="et-claude-item__actions">
+                    <button className="et-btn et-btn--sm et-btn--primary" onClick={() => copyText(claudePrompt(r))}>
+                      Claude metnini kopyala
+                    </button>
                     <button className="et-btn et-btn--sm" onClick={() => setStatus.mutate({ id: r.id, status: "cancelled" })}>
                       İptal et
                     </button>
