@@ -1,11 +1,14 @@
 import { NavLink } from "react-router-dom";
-import { boardIcon, settingsIcon, sunIcon, tasksIcon } from "../ui/icons";
+import { boardIcon, sunIcon, tasksIcon } from "../ui/icons";
+import { useWorkspace } from "../lib/workspace";
+import { WorkspaceAvatar } from "../ui/EntityIcon";
 import { useMyDay, useTasks } from "../lib/notesTasks";
 
-/** Telefonda alt sekme çubuğu (iOS tarzı): Bugün · Görevler · Tahtalar · Ayarlar. Tahta açıkken gizlenir. */
+/** Telefonda alt sekme çubuğu (iOS tarzı): Bugün · Görevler · Tahtalar · Hesap (ekip + ayarlar). Tahta açıkken gizlenir. */
 export function TabBar() {
   const tasks = useTasks();
   const myDay = useMyDay();
+  const { current } = useWorkspace();
   const openToday = (myDay.data ?? []).filter((i) =>
     tasks.data?.some((t) => t.id === i.task_id && t.status !== "done"),
   ).length;
@@ -23,7 +26,7 @@ export function TabBar() {
       {item("/bugun", sunIcon, "Bugün", openToday)}
       {item("/gorevler", tasksIcon, "Görevler")}
       {item("/tahtalar", boardIcon, "Tahtalar")}
-      {item("/ayarlar", settingsIcon, "Ayarlar")}
+      {item("/ayarlar", <WorkspaceAvatar ws={current} className="et-tabbar__ws" />, "Hesap")}
     </nav>
   );
 }

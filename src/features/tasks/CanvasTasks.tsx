@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CaptureUpdateAction, newElementWith } from "@excalidraw/excalidraw";
 import { useTaskMutations, useTasks, type Task } from "../../lib/notesTasks";
 import { useMembers } from "../../lib/queries";
 import { useMember } from "../../lib/workspace";
@@ -26,6 +27,8 @@ export interface CanvasView {
   selectedId: string | null;
   /** Seçili öğe görsel mi (görev listesi düğmesi yalnız görsellerde) */
   selectedIsImage: boolean;
+  /** "Tamamlandı" işaretli görseller */
+  doneIds: string[];
 }
 
 const GAP = 14; // öğe ile kart arası (sahne birimi)
@@ -49,7 +52,7 @@ export function CanvasTasks({
   const tasks = useTasks();
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const [dialog, setDialog] = useState<Task | null>(null);
-  const { selectedElementId, describeElement } = useBoard();
+  const { selectedElementId, describeElement, api } = useBoard();
 
   const byElement = useMemo(() => {
     const m = new Map<string, Task[]>();
@@ -64,7 +67,7 @@ export function CanvasTasks({
     return m;
   }, [tasks.data, boardId]);
 
-  const { zoom, scrollX, scrollY, boxes, selectedId, selectedIsImage } = view;
+  const { zoom, scrollX, scrollY, boxes, selectedId, selectedIsImage, doneIds } = view;
   const scale = Math.min(1.4, Math.max(0.6, zoom));
   const ids = useMemo(() => new Set<string>([...byElement.keys(), ...opened]), [byElement, opened]);
   const idsKey = [...ids].sort().join(",");
@@ -83,8 +86,55 @@ export function CanvasTasks({
   const sel = selectedId && boxes.get(selectedId);
   const showAdd = sel && selectedIsImage && !ids.has(selectedId!);
 
+  // Görselin sağ üstündeki "tamamlandı" işareti: seçiliyken boş daire, işaretliyse hep yeşil tik
+  const doneSet = new Set(doneIds);
+  const checkIds = new Set(doneIds);
+  if (selectedIsImage && selectedId) checkIds.add(selectedId);
+  const toggleDone = (id: string) => {
+    if (!api) return;
+    const done = !doneSet.has(id);
+    api.updateScene({
+      elements: api.getSceneElementsIncludingDeleted().map((el) =>
+        el.id === id
+          ? newElementWith(el, {
+              customData: { ...el.customData, done: done || undefined },
+              opacity: done ? 45 : 100,
+            })
+          : el,
+      ),
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+    if (done) toast("✓ Tamamlandı olarak işaretlendi");
+  };
+
   return (
     <>
+      {[...checkIds].map((id) => {
+        const b = boxes.get(id);
+        if (!b) return null;
+        const isDone = doneSet.has(id);
+        const size = 26;
+        return (
+          <button
+            key={"done-" + id}
+            className={"et-done-check" + (isDone ? " is-done" : "")}
+            style={{
+              left: (b.x + b.w + scrollX) * zoom - size - 8,
+              top: (b.y + scrollY) * zoom + 8,
+            }}
+            title={isDone ? "Tamamlandı (geri almak için dokun)" : "Tamamlandı olarak işaretle"}
+            aria-label={isDone ? "Tamamlandı işaretini kaldır" : "Tamamlandı olarak işaretle"}
+            aria-pressed={isDone}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              if (!isDone) celebrateFrom(e);
+              toggleDone(id);
+            }}
+          >
+            {checkIcon}
+          </button>
+        );
+      })}
       {cards.map((id) => {
         const b = boxes.get(id)!;
         return (

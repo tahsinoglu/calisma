@@ -857,6 +857,7 @@ kbd {
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow: hidden; /* tuval üstündeki kartlar/düğmeler sayfayı yana kaydırmasın */
 }
 .et-board-loading {
   height: 100%;
@@ -3936,7 +3937,7 @@ body:has(.board-page) .et-focus-pill {
   text-align: center;
 }
 .et-qtask-fab {
-  right: var(--qtask-right, 112px);
+  right: 14px;
   bottom: var(--qtask-bottom, 70px);
   display: inline-flex;
   align-items: center;
@@ -4085,4 +4086,157 @@ body:has(.board-page) .et-focus-pill {
   .et-dialog {
     max-height: calc(var(--vvh, 100dvh) - 32px - var(--safe-top));
   }
+}
+button.et-qtask__plus {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+button.et-qtask__plus:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.et-qtask__go {
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--primary);
+  color: #fff;
+  font: 600 14px var(--font-ui);
+}
+
+/* Telefon: geri al / yinele sol alt köşede, sağ tarafta yalnız "+ Görev" */
+.excalidraw .mobile-shape-actions {
+  flex-direction: row-reverse !important; /* Excalidraw satır içi "row" veriyor */
+}
+.et-iconpicker__swatch.is-white {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.et-iconpicker__swatch.is-white.is-active {
+  box-shadow: inset 0 0 0 1px var(--border), 0 0 0 2px var(--island), 0 0 0 4px var(--text);
+}
+span.is-light {
+  color: #1c1c1e;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+/* Görselin sağ üstünde "tamamlandı" işareti */
+.et-done-check {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: transparent;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: background 150ms var(--ease), transform 150ms var(--ease);
+}
+.et-done-check:hover {
+  color: #30a46c;
+}
+.et-done-check svg {
+  width: 15px;
+  height: 15px;
+}
+.et-done-check.is-done {
+  background: #30a46c;
+  color: #fff;
+  animation: et-pop 360ms var(--ease);
+}
+.et-done-check:active {
+  transform: scale(0.9);
+}
+
+/* Hesap: ekip geçişi */
+.et-tabbar__ws {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  background: var(--primary);
+  color: #fff;
+  font: 700 13px var(--font-ui);
+  line-height: 1;
+}
+.et-tabbar__ws.has-emoji {
+  font-size: 15px;
+}
+.et-tabbar__item:not(.is-active) .et-tabbar__ws {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+.et-team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.et-team-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms var(--ease);
+}
+.et-team-row:hover {
+  background: var(--surface-low);
+}
+.et-team-row.is-on {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.et-team-row__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: #fff;
+  font: 700 16px var(--font-ui);
+}
+.et-team-row__avatar.has-emoji {
+  font-size: 19px;
+}
+.et-team-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.et-team-row__role {
+  color: var(--muted);
+  font-size: 12px;
+}
+.et-team-row__check {
+  display: grid;
+  color: var(--primary);
+}
+.et-team-row__check svg {
+  width: 18px;
+  height: 18px;
+}
+.et-team-hint {
+  margin: 8px 2px 0;
+  font-size: 13px;
 }

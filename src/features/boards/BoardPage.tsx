@@ -41,6 +41,7 @@ const PANEL = "ekip";
 type PanelTab = "notlar" | "gorevler";
 
 const BOX_MODE_KEY = "et.boxSelectionMode";
+const SNAP_KEY = "et.snap"; // hizalama çizgileri: varsayılan açık, Tercihler'den kapatılabilir
 
 /** Tahta sayfası: /t/:boardId */
 export function BoardPage() {
@@ -244,6 +245,8 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
 
   // ── "Altına not ekle": tek görsel seçiliyken ve notu yokken altında küçük düğme ──
   const [panelOpen, setPanelOpen] = useState(false);
+  const [propsShown, setPropsShown] = useState(false);
+  const snapping = useRef(false);
   const [noteChip, setNoteChip] = useState<{ imageId: string; x: number; y: number } | null>(null);
   const chipKey = useRef("");
   const trackNoteChip = (appState: AppState, elements: readonly ExcalidrawElement[]) => {
@@ -298,10 +301,15 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
       const want = cardIdsRef.current;
       const boxes = new Map<string, Box>();
       const selected: ExcalidrawElement[] = [];
+      const doneIds: string[] = [];
       for (const el of elements) {
         if (el.isDeleted) continue;
         if (selIds.has(el.id)) selected.push(el);
         if (want.has(el.id)) boxes.set(el.id, { x: el.x, y: el.y, w: el.width, h: el.height });
+        if (el.type === "image" && el.customData?.done) {
+          doneIds.push(el.id);
+          boxes.set(el.id, { x: el.x, y: el.y, w: el.width, h: el.height });
+        }
       }
       // Tek öğe; ya da görsel + altındaki not grubu seçiliyse görsel
       let sel: ExcalidrawElement | undefined;
@@ -313,7 +321,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
       }
       const selectedId = sel?.id ?? null;
       if (sel) boxes.set(sel.id, { x: sel.x, y: sel.y, w: sel.width, h: sel.height });
-      let key = `${Math.round(appState.scrollX)},${Math.round(appState.scrollY)},${appState.zoom.value},${selectedId}`;
+      let key = `${doneIds.join(".")}|${Math.round(appState.scrollX)},${Math.round(appState.scrollY)},${appState.zoom.value},${selectedId}`;
       for (const [id, b] of boxes) key += `|${id}:${Math.round(b.x)},${Math.round(b.y)},${Math.round(b.w)}`;
       if (key === viewKey.current) return;
       viewKey.current = key;
@@ -324,6 +332,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         boxes,
         selectedId,
         selectedIsImage: sel?.type === "image",
+        doneIds,
       });
     },
     [],
@@ -416,6 +425,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         // Seçim kutusu öğeye değmesi yeterli (Tercihler menüsünden değiştirilebilir, cihazda hatırlanır)
         boxSelectionMode: (localStorage.getItem(BOX_MODE_KEY) === "contain" ? "contain" : "overlap") as AppState["boxSelectionMode"],
         ...board.scene.appState,
+        objectsSnapModeEnabled: localStorage.getItem(SNAP_KEY) !== "0",
         ...view,
       },
       scrollToContent: !view.scrollX && (board.scene.elements?.length ?? 0) > 0,
@@ -448,6 +458,11 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         onChange={(elements, appState, files) => {
           sync.onChange(elements, appState, files);
           collab.onChange();
+          if ((localStorage.getItem(SNAP_KEY) !== "0") !== appState.objectsSnapModeEnabled)
+            localStorage.setItem(SNAP_KEY, appState.objectsSnapModeEnabled ? "1" : "0");
+          // Hizaya oturunca kısa titreşim (destekleyen telefonlarda)
+          if (appState.snapLines.length && !snapping.current) navigator.vibrate?.(6);
+          snapping.current = appState.snapLines.length > 0;
           if (localStorage.getItem(BOX_MODE_KEY) !== appState.boxSelectionMode)
             localStorage.setItem(BOX_MODE_KEY, appState.boxSelectionMode);
           autoNote?.onChange(appState);
@@ -455,6 +470,11 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           trackNoteChip(appState, elements);
           trackCanvasView(appState, elements);
           setPanelOpen(appState.openSidebar?.name === PANEL);
+          // Telefonda alt satırda özellik düğmeleri çıkınca "+ Görev" yer açsın
+          setPropsShown(
+            Object.values(appState.selectedElementIds).some(Boolean) ||
+              !["selection", "lasso", "hand", "eraser", "laser"].includes(appState.activeTool.type),
+          );
           rememberViewport(appState);
         }}
         onImagesInserted={(images) => {
@@ -476,9 +496,9 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           <ExportButton boardName={boardName} projectName={project?.name ?? null} />
           <Sidebar.Trigger
             name={PANEL}
-            tab="notlar"
-            icon={notesIcon}
-            title="Notlar ve görevler"
+            tab="gorevler"
+            icon={tasksIcon}
+            title="Görevler ve notlar"
             className="et-panel-trigger"
           >
             {noteCount + openTaskCount > 0 ? (
@@ -513,15 +533,15 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
           <Sidebar.Tabs>
             <Sidebar.Header>
               <Sidebar.TabTriggers>
-                <Sidebar.TabTrigger tab="notlar">
-                  <span className="et-tab">
-                    {notesIcon} Notlar{noteCount ? <span className="et-tab__count">{noteCount}</span> : null}
-                  </span>
-                </Sidebar.TabTrigger>
                 <Sidebar.TabTrigger tab="gorevler">
                   <span className="et-tab">
                     {tasksIcon} Görevler
                     {openTaskCount ? <span className="et-tab__count">{openTaskCount}</span> : null}
+                  </span>
+                </Sidebar.TabTrigger>
+                <Sidebar.TabTrigger tab="notlar">
+                  <span className="et-tab">
+                    {notesIcon} Notlar{noteCount ? <span className="et-tab__count">{noteCount}</span> : null}
                   </span>
                 </Sidebar.TabTrigger>
               </Sidebar.TabTriggers>
@@ -538,7 +558,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
       {canvasView && <CanvasTasks view={canvasView} boardId={board.id} onIds={onCardIds} />}
       <BoardQuickAdd
         phone={phone}
-        hidden={panelOpen}
+        hidden={panelOpen || (phone && propsShown)}
         linkable={canvasView?.selectedIsImage ? canvasView.selectedId : null}
       />
       {noteChip && autoNote && (

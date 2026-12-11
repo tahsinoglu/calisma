@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useMember } from "../../lib/workspace";
 import { useMyDayMutations, useTaskMutations } from "../../lib/notesTasks";
 import { errorText } from "../../lib/supabase";
@@ -36,6 +37,15 @@ export function BoardQuickAdd({ phone, hidden, linkable }: { phone: boolean; hid
     return () => window.clearTimeout(t);
   }, [last, added]);
   const input = useRef<HTMLInputElement>(null);
+  const textRef = useRef("");
+  textRef.current = text;
+  const touchedInside = useRef(0);
+
+  /** Aç ve hemen odaklan: aynı dokunuşun içinde olmalı ki iPhone klavyeyi açsın */
+  const openNow = () => {
+    flushSync(() => setOpen(true));
+    input.current?.focus();
+  };
 
   // G: kutuyu aç (yazı yazarken değil)
   useEffect(() => {
@@ -44,8 +54,7 @@ export function BoardQuickAdd({ phone, hidden, linkable }: { phone: boolean; hid
       if (isTyping(e.target) || document.querySelector(".excalidraw-wysiwyg, .et-dialog")) return;
       e.preventDefault();
       e.stopPropagation();
-      setOpen(true);
-      requestAnimationFrame(() => input.current?.focus());
+      openNow();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -63,30 +72,36 @@ export function BoardQuickAdd({ phone, hidden, linkable }: { phone: boolean; hid
     setText("");
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const title = text.trim();
+  const add = async (closeAfter = false) => {
+    const title = textRef.current.trim();
     if (!title) return;
     setText("");
+    if (closeAfter) setOpen(false);
     try {
       const t = await mut.create.mutateAsync({ title, board_id: boardId, element_id: linkTo, assignee_id: me.user_id });
       if (today) dayMut.add.mutate(t.id);
       setAdded((n) => n + 1);
-      setLast(today ? `Eklendi · Bugün listende: ${title}` : `Eklendi: ${title}`);
+      const msg = today ? `Eklendi · Bugün listende: ${title}` : `Eklendi: ${title}`;
+      if (closeAfter) toast("✓ " + msg);
+      else setLast(msg);
     } catch (err) {
       toast(errorText(err), "error");
     }
-    input.current?.focus();
+    if (!closeAfter) input.current?.focus();
+  };
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void add();
   };
 
   if (!open) {
     return phone ? (
-      <button className="et-qtask-fab" onClick={() => setOpen(true)} aria-label="Görev ekle">
+      <button className="et-qtask-fab" onClick={openNow} aria-label="Görev ekle">
         {PlusIcon}
         <span>Görev</span>
       </button>
     ) : (
-      <button className="et-qtask-pill" onClick={() => setOpen(true)} title="Görev ekle (G)">
+      <button className="et-qtask-pill" onClick={openNow} title="Görev ekle (G)">
         {PlusIcon}
         <span>Görev ekle</span>
         <kbd>G</kbd>
@@ -98,16 +113,25 @@ export function BoardQuickAdd({ phone, hidden, linkable }: { phone: boolean; hid
     <form
       className={"et-qtask" + (phone ? " is-phone" : "")}
       onSubmit={submit}
-      onPointerDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        touchedInside.current = Date.now();
+      }}
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === "Escape") close();
       }}
     >
       <div className="et-qtask__row">
-        <span className={"et-qtask__plus" + (added ? " is-bump" : "")} key={added}>
+        <button
+          type="submit"
+          className={"et-qtask__plus" + (added ? " is-bump" : "")}
+          key={added}
+          aria-label="Ekle"
+          disabled={!text.trim()}
+        >
           {PlusIcon}
-        </span>
+        </button>
         <input
           ref={input}
           value={text}
@@ -115,11 +139,21 @@ export function BoardQuickAdd({ phone, hidden, linkable }: { phone: boolean; hid
           enterKeyHint="done"
           onChange={(e) => setText(e.target.value)}
           onBlur={() => {
-            if (!text.trim() && !phone) window.setTimeout(() => {
-              if (!document.activeElement?.closest(".et-qtask")) setOpen(false);
-            }, 120);
+            // Kutunun içindeki bir düğmeye dokunulduysa bir şey yapma
+            window.setTimeout(() => {
+              if (Date.now() - touchedInside.current < 450) return;
+              if (document.activeElement?.closest(".et-qtask")) return;
+              // Telefonda klavyenin "Bitti" (✓) düğmesi: yazılanı ekle ve kapat
+              if (phone && textRef.current.trim()) void add(true);
+              else if (!textRef.current.trim()) setOpen(false);
+            }, 150);
           }}
         />
+        {phone && text.trim() && (
+          <button type="submit" className="et-qtask__go">
+            Ekle
+          </button>
+        )}
         <button type="button" className="et-icon-btn" aria-label="Kapat" onClick={close}>
           {CloseIcon}
         </button>

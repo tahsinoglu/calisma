@@ -5,7 +5,9 @@ import { PageHeader } from "../../app/PageHeader";
 import { useAuth } from "../../lib/auth";
 import { qk } from "../../lib/queries";
 import { errorText, supabase } from "../../lib/supabase";
-import { useMember } from "../../lib/workspace";
+import { useMember, useWorkspace } from "../../lib/workspace";
+import { WorkspaceAvatar } from "../../ui/EntityIcon";
+import { checkIcon } from "../../ui/icons";
 import { WorkspaceCard } from "../workspace/WorkspaceCard";
 import { useUpdateSettings, useUserSettings } from "../../lib/settings";
 import { toast } from "../../ui/toast";
@@ -35,8 +37,9 @@ export function SettingsPage() {
 
   return (
     <div className="et-page">
-      <PageHeader title="Ayarlar" />
+      <PageHeader title="Hesap" />
       <div className="et-page__body et-settings">
+        <TeamSwitchCard />
         <section className="et-card">
           <h2 className="et-card__title">Profil</h2>
           <form className="et-inline-form" onSubmit={saveName}>
@@ -104,5 +107,41 @@ export function SettingsPage() {
       </div>
 
     </div>
+  );
+}
+
+/** Ekipler arasında tek dokunuşla geçiş (telefonda alt çubuktaki "Hesap" sekmesinin başı) */
+function TeamSwitchCard() {
+  const { list, current, select } = useWorkspace();
+  return (
+    <section className="et-card">
+      <h2 className="et-card__title">Ekip</h2>
+      <div className="et-team-list" role="radiogroup" aria-label="Çalıştığın ekip">
+        {list.map((w) => {
+          const on = w.id === current.id;
+          return (
+            <button
+              key={w.id}
+              role="radio"
+              aria-checked={on}
+              className={"et-team-row" + (on ? " is-on" : "")}
+              onClick={() => {
+                if (on) return;
+                select(w.id);
+                toast(`Ekip değişti: ${w.name}`);
+              }}
+            >
+              <WorkspaceAvatar ws={w} className="et-team-row__avatar" />
+              <span className="et-team-row__name">{w.name}</span>
+              <span className="et-team-row__role">{w.role === "admin" ? "Yönetici" : "Üye"}</span>
+              {on && <span className="et-team-row__check">{checkIcon}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {list.length === 1 && (
+        <p className="et-muted et-team-hint">Başka bir ekibe katılmak için o ekibin yöneticisinden davet iste.</p>
+      )}
+    </section>
   );
 }

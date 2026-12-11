@@ -1,3 +1,4 @@
+import { isLightColor } from "./EntityIcon";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 
@@ -8,7 +9,7 @@ const EMOJIS = [
   "🔥", "🌱", "☕", "🎬", "📷", "🎵", "⚽", "✈️",
   "🧪", "🔧", "⚙️", "🛡️", "🌍", "🍀", "🐝", "🦄",
 ];
-export const ICON_COLORS = ["#5b5bd5", "#007aff", "#30a46c", "#ff9500", "#e5484d", "#d6409f", "#8e4ec6", "#12a594", "#6e6e73"];
+export const ICON_COLORS = ["#5b5bd5", "#007aff", "#30a46c", "#ff9500", "#e5484d", "#d6409f", "#8e4ec6", "#12a594", "#6e6e73", "#ffffff"];
 
 /**
  * Simge seçici: emoji (ya da kendin yaz) + renk. "Varsayılan" seçimi temizler.
@@ -38,7 +39,7 @@ export function IconPicker({
       <div className="et-iconpicker">
         <div className="et-iconpicker__head">
           <span
-            className={"et-iconpicker__preview" + (letter !== undefined ? " is-square" : "")}
+            className={"et-iconpicker__preview" + (letter !== undefined ? " is-square" : "") + (isLightColor(color) ? " is-light" : "")}
             style={color ? (letter !== undefined ? { background: color } : { color }) : undefined}
           >
             {icon || (letter !== undefined ? letter : "📁")}
@@ -92,7 +93,7 @@ export function IconPicker({
             <button
               key={c}
               type="button"
-              className={"et-iconpicker__swatch" + (color === c ? " is-active" : "")}
+              className={"et-iconpicker__swatch" + (color === c ? " is-active" : "") + (c === "#ffffff" ? " is-white" : "")}
               style={{ background: c }}
               onClick={() => setColor(c)}
               aria-label={"Renk " + c}

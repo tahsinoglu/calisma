@@ -1,3 +1,4 @@
+import { isLightColor } from "../../ui/EntityIcon";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../../app/PageHeader";
@@ -69,7 +70,7 @@ export function ProjectsPage() {
         <div className="et-project-grid">
           {!boards.isLoading && cards.map((c) => (
             <button key={c.project.id} className="et-project-card" onClick={() => openProject(c)}>
-              <span className="et-project-card__icon" style={c.project.color ? { background: c.project.color } : undefined}>
+              <span className={"et-project-card__icon" + (isLightColor(c.project.color) ? " is-light" : "")} style={c.project.color ? { background: c.project.color } : undefined}>
                 {c.project.icon || folderIcon}
               </span>
               <span className="et-project-card__name">{c.project.name}</span>

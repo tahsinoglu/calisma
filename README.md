@@ -253,3 +253,16 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
   (iOS 26) durum çubuğunun altı bulanık görünmesin diye üstte zemin renginde ince şerit var (`.et-statusbar-fill`).
 - Telefonda pencereler (Yeni proje vb.) ekranın üstünde açılır ve klavye açılınca görünür alana sığar
   (`visualViewport` → `--vvh`). Pencerelerdeki yazı kutularında tarayıcının otomatik doldurması kapalı.
+
+### 16. "Düzelecekler" turu
+- **Tahtada hızlı görev (telefon):** "+ Görev"e dokununca klavye hemen açılır. Soldaki "+" ve sağdaki "Ekle" görevi
+  ekler; klavyenin üstündeki "Bitti" (✓) da yazılanı ekleyip kutuyu kapatır. Düğme sağ altta tek başına; tuvalde
+  bir şey seçiliyken (özellik düğmeleri çıkınca) gizlenir. Geri al / yinele sol alta alındı (CSS: `.mobile-shape-actions`).
+- **Tahta paneli:** Görevler sekmesi önde ve varsayılan; sağ üst düğme görev simgesiyle açılır.
+- **Hesap sekmesi:** telefonda alt çubuğun son sekmesi ekip simgesiyle "Hesap". Başta ekip listesi (tek dokunuşla
+  geçiş), altında profil, görünüm, bildirimler ve ekip ayarları.
+- **Beyaz renk:** simge seçicide beyaz zemin; açık renklerde yazı koyu ve ince kenarlık (`isLightColor`).
+- **Hizalama çizgileri:** tahtada öğeleri sürüklerken diğer öğelere hizalanır, çizgi çıkar (Excalidraw
+  `objectsSnapModeEnabled`, varsayılan açık, Tercihler'den kapatılabilir, `et.snap`). Destekleyen telefonda kısa titreşim.
+- **Görsel "tamamlandı":** görsel seçilince sağ üst köşesinde daire çıkar; dokununca yeşil tik olur ve görsel soluklaşır
+  (öğenin `customData.done`, opaklık %45). Tekrar dokununca geri alınır, herkes görür, geri al ile de geri alınır.
