@@ -1,28 +1,19 @@
-import { useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { PageHeader } from "../../app/PageHeader";
 import { useMember } from "../../lib/workspace";
-import {
-  STATUS_LABEL,
-  useMyDay,
-  useMyDayMutations,
-  useTaskMutations,
-  useTasks,
-  type Task,
-  type TaskInput,
-  type TaskStatus,
-} from "../../lib/notesTasks";
+import { STATUS_LABEL, useTaskMutations, useTasks, type Task, type TaskStatus } from "../../lib/notesTasks";
 import { useMembers, useProjects } from "../../lib/queries";
 import { errorText } from "../../lib/supabase";
-import { fromLocalInput } from "../../lib/dates";
 import { toast } from "../../ui/toast";
 import { Segmented } from "../../ui/Segmented";
-import { PlusIcon, chevronDownIcon, folderIcon, playIcon, sunIcon, usersIcon } from "../../ui/icons";
-import { useFocus } from "../focus/Focus";
+import { EmptyState } from "../../ui/EmptyState";
+import { PlusIcon, chevronDownIcon, filterIcon, folderIcon, tasksIcon } from "../../ui/icons";
+import { Composer, LAST_PROJECT_KEY, focusComposer } from "./Composer";
 import { TaskDialog } from "./TaskDialog";
 import { TaskRow } from "./TaskRow";
 
-type View = "today" | "mine" | "all";
+type View = "mine" | "all";
 type GroupBy = "project" | "date";
 type DateFilter = "all" | "overdue" | "today" | "week" | "none";
 const DATE_LABEL: Record<DateFilter, string> = {
@@ -33,19 +24,23 @@ const DATE_LABEL: Record<DateFilter, string> = {
   none: "Tarihsiz",
 };
 const GROUP_KEY = "et.taskGroup";
-const LAST_PROJECT_KEY = "et.lastTaskProject";
-const VIEW_PARAM: Record<string, View> = { bugun: "today", tum: "all" };
+const FILTER_PARAM: Record<string, DateFilter> = { geciken: "overdue", hafta: "week", bugun: "today" };
 
-/** /gorevler — Bugün, Görevlerim, Tüm görevler */
+/** /gorevler — Görevlerim ve Tüm görevler (Bugün ayrı sayfada: /bugun) */
 export function TasksPage() {
+  const [params] = useSearchParams();
+  // eski adres: /gorevler?v=bugun
+  if (params.get("v") === "bugun") return <Navigate to="/bugun" replace />;
+  return <TasksList />;
+}
+
+function TasksList() {
   const me = useMember();
   const tasks = useTasks();
   const members = useMembers();
   const projects = useProjects();
-  const myDay = useMyDay();
-  const focus = useFocus();
   const [params, setParams] = useSearchParams();
-  const view: View = VIEW_PARAM[params.get("v") ?? ""] ?? "mine";
+  const view: View = params.get("v") === "tum" ? "all" : "mine";
   const [groupBy, setGroupByState] = useState<GroupBy>(
     () => (localStorage.getItem(GROUP_KEY) as GroupBy) || "project",
   );
@@ -55,13 +50,19 @@ export function TasksPage() {
   };
   const [person, setPerson] = useState<string>("");
   const [status, setStatus] = useState<TaskStatus | "open" | "">("open");
-  const [date, setDate] = useState<DateFilter>("all");
-  const [open, setOpen] = useState<Task | "new" | null>(null);
+  const [date, setDate] = useState<DateFilter>(() => FILTER_PARAM[params.get("f") ?? ""] ?? "all");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [open, setOpen] = useState<Task | null>(null);
   const openId = params.get("g");
   const openFromUrl = openId ? tasks.data?.find((t) => t.id === openId) : undefined;
 
+  // ana ekrandaki kartlardan gelen filtre (?f=geciken)
+  const f = params.get("f");
+  useEffect(() => {
+    if (f && FILTER_PARAM[f]) setDate(FILTER_PARAM[f]);
+  }, [f]);
+
   const activeProjects = useMemo(() => (projects.data ?? []).filter((p) => !p.archived_at), [projects.data]);
-  const byId = useMemo(() => new Map((tasks.data ?? []).map((t) => [t.id, t])), [tasks.data]);
 
   const filtered = useMemo(() => {
     const now = new Date();
@@ -123,29 +124,9 @@ export function TasksPage() {
     return list;
   }, [filtered, activeProjects, projects.data]);
 
-  // Bugün
-  const today = useMemo(() => {
-    const list = (myDay.data ?? []).map((i) => byId.get(i.task_id)).filter((t): t is Task => !!t);
-    const openList = list.filter((t) => t.status !== "done");
-    const doneList = list.filter((t) => t.status === "done");
-    const inDay = new Set(list.map((t) => t.id));
-    const endToday = new Date();
-    endToday.setHours(23, 59, 59, 999);
-    const suggestions = (tasks.data ?? []).filter(
-      (t) =>
-        t.assignee_id === me.user_id &&
-        t.status !== "done" &&
-        !inDay.has(t.id) &&
-        t.due_at &&
-        new Date(t.due_at).getTime() <= endToday.getTime(),
-    );
-    return { openList, doneList, suggestions, total: list.length };
-  }, [myDay.data, byId, tasks.data, me.user_id]);
-
   const setView = (v: View) => {
     const next = new URLSearchParams(params);
     if (v === "all") next.set("v", "tum");
-    else if (v === "today") next.set("v", "bugun");
     else next.delete("v");
     setParams(next, { replace: true });
   };
@@ -153,19 +134,27 @@ export function TasksPage() {
   const rows = (list: Task[], showProject = false) =>
     list.map((t) => <TaskRow key={t.id} task={t} showBoard showProject={showProject} onOpen={() => setOpen(t)} />);
 
-  const dateLong = new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+  // Varsayılandan farklı filtre sayısı (düğmede rozet)
+  const filterCount =
+    Number(groupBy !== "project") + Number(view === "all" && !!person) + Number(status !== "open") + Number(date !== "all");
+  const resetFilters = () => {
+    setGroupBy("project");
+    setPerson("");
+    setStatus("open");
+    setDate("all");
+    if (f) {
+      const next = new URLSearchParams(params);
+      next.delete("f");
+      setParams(next, { replace: true });
+    }
+  };
+
+  const noTasksAtAll = !tasks.isLoading && (tasks.data ?? []).length === 0;
+  const nothingShown = filtered.length === 0;
 
   return (
     <div className="et-page">
-      <PageHeader
-        title="Görevler"
-        actions={
-          <button className="et-btn et-btn--primary et-btn--sm" onClick={() => setOpen("new")}>
-            <span className="et-btn__icon">{PlusIcon}</span>
-            Yeni görev
-          </button>
-        }
-      />
+      <PageHeader title="Görevler" />
       <div className="et-page__body et-tasks-page">
         <div className="et-toolbar">
           <Segmented<View>
@@ -173,13 +162,13 @@ export function TasksPage() {
             value={view}
             onChange={setView}
             options={[
-              { value: "today", label: "Bugün" },
-              { value: "mine", label: "Görevlerim" },
+              { value: "mine", label: "Bana atanan" },
               { value: "all", label: "Tümü" },
             ]}
           />
-          {view !== "today" && (
-            <div className="et-filters">
+          <FilterButton open={filterOpen} setOpen={setFilterOpen} count={filterCount}>
+            <div className="et-filter__field">
+              <span className="et-filter__label">Gruplama</span>
               <Segmented<GroupBy>
                 label="Gruplama"
                 value={groupBy}
@@ -189,8 +178,11 @@ export function TasksPage() {
                   { value: "date", label: "Tarihe göre" },
                 ]}
               />
-              {view === "all" && (
-                <select className="et-input et-input--sm" value={person} onChange={(e) => setPerson(e.target.value)} aria-label="Kişi">
+            </div>
+            {view === "all" && (
+              <label className="et-filter__field">
+                <span className="et-filter__label">Kişi</span>
+                <select className="et-input et-input--sm" value={person} onChange={(e) => setPerson(e.target.value)}>
                   <option value="">Herkes</option>
                   <option value="none">Atanmamış</option>
                   {(members.data ?? []).map((m) => (
@@ -199,12 +191,14 @@ export function TasksPage() {
                     </option>
                   ))}
                 </select>
-              )}
+              </label>
+            )}
+            <label className="et-filter__field">
+              <span className="et-filter__label">Durum</span>
               <select
                 className="et-input et-input--sm"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as TaskStatus | "open" | "")}
-                aria-label="Durum"
               >
                 <option value="open">Açık olanlar</option>
                 <option value="">Tüm durumlar</option>
@@ -214,93 +208,92 @@ export function TasksPage() {
                   </option>
                 ))}
               </select>
-              <select className="et-input et-input--sm" value={date} onChange={(e) => setDate(e.target.value as DateFilter)} aria-label="Tarih">
+            </label>
+            <label className="et-filter__field">
+              <span className="et-filter__label">Tarih</span>
+              <select className="et-input et-input--sm" value={date} onChange={(e) => setDate(e.target.value as DateFilter)}>
                 {(Object.keys(DATE_LABEL) as DateFilter[]).map((k) => (
                   <option key={k} value={k}>
                     {DATE_LABEL[k]}
                   </option>
                 ))}
               </select>
-            </div>
-          )}
+            </label>
+            {filterCount > 0 && (
+              <button className="et-btn et-btn--sm" onClick={resetFilters}>
+                Filtreleri sıfırla
+              </button>
+            )}
+          </FilterButton>
         </div>
 
-        <Composer view={view} />
+        {filterCount > 0 && !filterOpen && (
+          <p className="et-filter__active">
+            {[
+              groupBy === "date" && "Tarihe göre",
+              view === "all" && person && (person === "none" ? "Atanmamış" : members.data?.find((m) => m.user_id === person)?.display_name),
+              status !== "open" && (status ? STATUS_LABEL[status] : "Tüm durumlar"),
+              date !== "all" && DATE_LABEL[date],
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            <button className="et-link" onClick={resetFilters}>
+              Sıfırla
+            </button>
+          </p>
+        )}
+
+        <Composer mode={view} />
 
         {tasks.isLoading && <p className="et-muted">Yükleniyor…</p>}
 
-        {view === "today" && !tasks.isLoading && (
-          <>
-            <section className="et-today">
-              <div>
-                <p className="et-today__date">{dateLong}</p>
-                <p className="et-today__progress">
-                  {today.total
-                    ? `${today.doneList.length}/${today.total} bitti`
-                    : "Bugün neye odaklanacaksın? Görevlerdeki ☀ ile listene ekle."}
-                </p>
-                {today.total > 0 && (
-                  <div className="et-today__bar">
-                    <span style={{ width: `${(today.doneList.length / today.total) * 100}%` }} />
-                  </div>
-                )}
-              </div>
-              {today.openList.length > 0 && (
-                <button className="et-focus__primary et-today__go" onClick={() => focus.start(today.openList[0].id)}>
-                  <span className="et-focus__check">{playIcon}</span> Odaklan
+        {noTasksAtAll && (
+          <EmptyState
+            icon={tasksIcon}
+            title="Henüz görev yok"
+            text={
+              <>
+                Yukarıya yaz, Enter'a bas. Örnek: <b>yarın afiş taslağı #Kampanya</b>
+              </>
+            }
+            action={
+              <button className="et-btn et-btn--primary et-btn--lg" onClick={focusComposer}>
+                <span className="et-btn__icon">{PlusIcon}</span>
+                İlk görevi yaz
+              </button>
+            }
+          />
+        )}
+
+        {!tasks.isLoading && !noTasksAtAll && nothingShown && (groupBy === "date" || filterCount > 0) && (
+          <EmptyState
+            icon={filterIcon}
+            tone="blue"
+            title={view === "mine" && filterCount === 0 ? "Sana atanmış açık görev yok" : "Bu filtreye uyan görev yok"}
+            action={
+              filterCount > 0 ? (
+                <button className="et-btn" onClick={resetFilters}>
+                  Filtreleri sıfırla
                 </button>
-              )}
+              ) : undefined
+            }
+          />
+        )}
+
+        {!tasks.isLoading && !noTasksAtAll && groupBy === "date" &&
+          dateGroups.map(([name, list]) => (
+            <section key={name} className="et-task-group">
+              <h2 className={"et-task-group__title" + (name === "Gecikmiş" ? " is-overdue" : "")}>
+                {name} <span className="et-muted">{list.length}</span>
+              </h2>
+              <div className="et-card et-card--list">{rows(list, true)}</div>
             </section>
-            {today.openList.length > 0 && (
-              <section className="et-task-group">
-                <div className="et-card et-card--list">{rows(today.openList, true)}</div>
-              </section>
-            )}
-            {today.total > 0 && today.openList.length === 0 && (
-              <div className="et-empty et-empty--inline">
-                <p>🎉 Bugünün listesi bitti. Harika iş!</p>
-              </div>
-            )}
-            {today.suggestions.length > 0 && (
-              <section className="et-task-group">
-                <h2 className="et-task-group__title">
-                  Önerilen <span className="et-muted">tarihi bugün ya da geçmiş</span>
-                </h2>
-                <div className="et-card et-card--list">{rows(today.suggestions, true)}</div>
-              </section>
-            )}
-            {today.doneList.length > 0 && (
-              <section className="et-task-group">
-                <h2 className="et-task-group__title">
-                  Bitenler <span className="et-muted">{today.doneList.length}</span>
-                </h2>
-                <div className="et-card et-card--list">{rows(today.doneList, true)}</div>
-              </section>
-            )}
-          </>
-        )}
+          ))}
 
-        {view !== "today" && !tasks.isLoading && groupBy === "date" && (
-          <>
-            {dateGroups.length === 0 && (
-              <div className="et-empty et-empty--inline">
-                <p>{view === "mine" ? "Size atanmış açık görev yok." : "Bu filtrelere uyan görev yok."}</p>
-              </div>
-            )}
-            {dateGroups.map(([name, list]) => (
-              <section key={name} className="et-task-group">
-                <h2 className={"et-task-group__title" + (name === "Gecikmiş" ? " is-overdue" : "")}>
-                  {name} <span className="et-muted">{list.length}</span>
-                </h2>
-                <div className="et-card et-card--list">{rows(list, true)}</div>
-              </section>
-            ))}
-          </>
-        )}
-
-        {view !== "today" && !tasks.isLoading && groupBy === "project" &&
+        {!tasks.isLoading && !noTasksAtAll && groupBy === "project" &&
           projectGroups
-            .filter((g) => g.tasks.length || g.id)
+            // filtre varken boş grupları gösterme; yoksa boş projeler de (hızlı ekleme için) görünsün
+            .filter((g) => g.tasks.length || (g.id && filterCount === 0))
             .map((g) => (
               <ProjectGroup key={g.id || "none"} id={g.id} name={g.name} tasks={g.tasks} view={view} onOpen={setOpen}>
                 {rows(g.tasks)}
@@ -309,7 +302,7 @@ export function TasksPage() {
       </div>
       {(open || openFromUrl) && (
         <TaskDialog
-          task={typeof open === "object" && open ? open : openFromUrl}
+          task={open ?? openFromUrl}
           defaults={{
             assignee_id: view !== "all" ? me.user_id : null,
             project_id: localStorage.getItem(LAST_PROJECT_KEY) || null,
@@ -323,6 +316,52 @@ export function TasksPage() {
             }
           }}
         />
+      )}
+    </div>
+  );
+}
+
+/** "Filtre" düğmesi + açılır panel (gruplama, kişi, durum, tarih) */
+function FilterButton({
+  open,
+  setOpen,
+  count,
+  children,
+}: {
+  open: boolean;
+  setOpen: (o: boolean) => void;
+  count: number;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, setOpen]);
+  return (
+    <div className="et-filter" ref={ref}>
+      <button
+        className={"et-btn et-btn--sm et-filter__btn" + (count ? " is-active" : "")}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="et-btn__icon">{filterIcon}</span>
+        Filtre
+        {count > 0 && <span className="et-filter__count">{count}</span>}
+      </button>
+      {open && (
+        <div className="et-filter__panel" role="dialog" aria-label="Filtreler">
+          {children}
+        </div>
       )}
     </div>
   );
@@ -407,106 +446,3 @@ function InlineAdd({ projectId, view }: { projectId: string | null; view: View }
   );
 }
 
-/** Üstteki ekleme kutusu: başlık + Notion tarzı özellik etiketleri (proje, kişi, tarih, bugün) */
-function Composer({ view }: { view: View }) {
-  const me = useMember();
-  const members = useMembers();
-  const projects = useProjects();
-  const mut = useTaskMutations();
-  const dayMut = useMyDayMutations();
-  const [title, setTitle] = useState("");
-  const [projectId, setProjectId] = useState(() => localStorage.getItem(LAST_PROJECT_KEY) ?? "");
-  const [assignee, setAssignee] = useState<string | null>(null); // null = görünüme göre
-  const [due, setDue] = useState("");
-  const [toToday, setToToday] = useState<boolean | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const who = assignee ?? (view === "all" ? "" : me.user_id);
-  const today = toToday ?? view === "today";
-  const active = (projects.data ?? []).filter((p) => !p.archived_at);
-  const project = active.find((p) => p.id === projectId);
-  const person = members.data?.find((m) => m.user_id === who);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const t = title.trim();
-    if (!t) return;
-    setTitle("");
-    const payload: TaskInput & { title: string } = {
-      title: t,
-      project_id: project ? project.id : null,
-      assignee_id: who || null,
-      due_at: due ? fromLocalInput(due + "T18:00") : null,
-    };
-    try {
-      const created = await mut.create.mutateAsync(payload);
-      if (today) dayMut.add.mutate(created.id);
-    } catch (err) {
-      toast(errorText(err), "error");
-    }
-    input.current?.focus();
-  };
-
-  return (
-    <form className="et-composer" onSubmit={submit}>
-      <div className="et-composer__row">
-        <span className="et-quick-add__plus">{PlusIcon}</span>
-        <input
-          ref={input}
-          className="et-composer__input"
-          placeholder={view === "today" ? "Bugün ne yapacaksın?" : "Yeni görev yaz, Enter"}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </div>
-      <div className="et-composer__props">
-        <label className={"et-prop" + (project ? " is-set" : "")}>
-          <span className="et-prop__icon">{folderIcon}</span>
-          <span>{project?.name ?? "Projesiz"}</span>
-          <select
-            aria-label="Proje"
-            value={project ? projectId : ""}
-            onChange={(e) => {
-              setProjectId(e.target.value);
-              localStorage.setItem(LAST_PROJECT_KEY, e.target.value);
-            }}
-          >
-            <option value="">Projesiz</option>
-            {active.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={"et-prop" + (person ? " is-set" : "")}>
-          <span className="et-prop__icon">{usersIcon}</span>
-          <span>{person ? (person.user_id === me.user_id ? "Ben" : person.display_name || person.email) : "Kimse"}</span>
-          <select aria-label="Atanan kişi" value={who} onChange={(e) => setAssignee(e.target.value)}>
-            <option value="">Kimse</option>
-            {(members.data ?? []).map((m) => (
-              <option key={m.user_id} value={m.user_id}>
-                {(m.display_name || m.email) + (m.user_id === me.user_id ? " (ben)" : "")}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={"et-prop" + (due ? " is-set" : "")}>
-          <span>📅</span>
-          <span>
-            {due ? new Date(due + "T12:00").toLocaleDateString("tr-TR", { day: "numeric", month: "short" }) : "Tarih"}
-          </span>
-          <input type="date" aria-label="Son tarih" value={due} onChange={(e) => setDue(e.target.value)} />
-        </label>
-        <button
-          type="button"
-          className={"et-prop" + (today ? " is-set is-sun" : "")}
-          aria-pressed={today}
-          onClick={() => setToToday(!today)}
-        >
-          <span className="et-prop__icon">{sunIcon}</span>
-          <span>Bugün</span>
-        </button>
-      </div>
-    </form>
-  );
-}

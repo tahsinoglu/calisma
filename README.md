@@ -211,3 +211,23 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
 - **Bildirim düzeltmesi** (`src/lib/push.ts`): servis çalışanı hazır olmadan abone olma yarışı giderildi, eski
   anahtarlı abonelik yenilenir, hatalar Türkçe ve nedeniyle gösterilir (Brave, gizli pencere vb.),
   "Deneme gönder" önce aboneliği tazeler.
+
+### 14. Kolay kullanım: ana ekran, ilk kullanım, kaydırma, gün akışı
+- **Bugün ekranı** (`/bugun`, `src/features/today/`): üstte 4 büyük kart (Bugün · Bana atanan · Geciken ·
+  Projeler, sayılarla). Telefonda uygulama bununla açılır; alt çubuk **Bugün · Görevler · Tahtalar · Ayarlar**
+  (`/tahtalar` telefonda proje listesi, masaüstünde büyük proje kartları). Masaüstünde `/` yine son tahtayı
+  açar; hiç tahta yoksa Bugün'e gider. Eski `/gorevler?v=bugun` adresi `/bugun`'a yönlenir.
+- **Görevler sadeleşti:** "Bana atanan / Tümü" + tek **Filtre** düğmesi (gruplama, kişi, durum, tarih).
+  Başlıktaki "Yeni görev" kalktı. Ekleme kutusunda yalnızca Proje görünür; Kişi, Tarih, Bugün "…" arkasında.
+  **Yazarak seçme** (`src/lib/quickParse.ts`): `bugün`, `yarın`, `öbür gün`, gün adları (`cuma`, `pazartesiye`),
+  `haftaya cuma`, `#proje`, `@kişi`. Türkçe harf farkları önemsenmez; anlaşılanlar kutunun altında görünür,
+  ✕ ile yok sayılır (ör. "Pazar araştırması").
+- **İlk kullanım:** "Başlarken" kartı 3 adım (proje, görev, tahtaya görsel) — biten işaretlenir, hepsi bitince
+  ya da ✕ ile kaybolur (ekip başına, `et.onboardHidden.<ekip>`). **Örnek proje ekle:** karşılama notlu bir tahta
+  ve öğretici görevler (`sampleProject.ts`). Boş ekranlarda büyük ikon + tek düğme (`src/ui/EmptyState.tsx`).
+- **Telefonda kaydırma:** görevi sağa kaydır = bitti (kutlama), sola = Bugün'e ekle/çıkar. Satırlar daha büyük;
+  tahta/proje etiketi başlığın altında.
+- **Gün akışı:** Bugün listesi günlüktür. Önceki günden kalan açık işler için "Dünden X iş kaldı" kartı
+  (Bugüne al / Gerek yok). 18:00'den sonra **Günün özeti**: bugün ve bu hafta biten iş sayısı, odak süresi
+  (odak süresinin günlük dökümü bu cihazda tutulur: `et.focusLog`; görev başına toplam veritabanında).
+- Bu turda veritabanı değişikliği yok.

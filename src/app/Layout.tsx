@@ -75,9 +75,9 @@ export function Layout() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [toggleSidebar]);
 
-  // Telefon: ana sayfa proje listesi (kenar çubuğu tam ekran), altta sekme çubuğu; tahtada geri düğmesi
+  // Telefon: açılış Bugün; Tahtalar sekmesi proje listesi (kenar çubuğu tam ekran), altta sekme çubuğu; tahtada geri düğmesi
   const phone = useIsPhone();
-  const mobileHome = phone && location.pathname === "/";
+  const mobileHome = phone && location.pathname === "/tahtalar";
   const tabBar = phone && !location.pathname.startsWith("/t/");
 
   return (

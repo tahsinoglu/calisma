@@ -486,7 +486,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         renderTopLeftUI={() => (
           <div className="et-board-title">
             {phone ? (
-              <button className="et-icon-btn et-island-btn et-back-btn" aria-label="Projelere dön" onClick={() => navigate("/")}>
+              <button className="et-icon-btn et-island-btn et-back-btn" aria-label="Projelere dön" onClick={() => navigate("/tahtalar")}>
                 {backIcon}
               </button>
             ) : (

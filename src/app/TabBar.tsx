@@ -1,13 +1,14 @@
 import { NavLink } from "react-router-dom";
-import { boardIcon, settingsIcon, tasksIcon } from "../ui/icons";
-import { useTasks } from "../lib/notesTasks";
-import { useAuth } from "../lib/auth";
+import { boardIcon, settingsIcon, sunIcon, tasksIcon } from "../ui/icons";
+import { useMyDay, useTasks } from "../lib/notesTasks";
 
-/** Telefonda alt sekme çubuğu (iOS tarzı). Tahta açıkken gizlenir. */
+/** Telefonda alt sekme çubuğu (iOS tarzı): Bugün · Görevler · Tahtalar · Ayarlar. Tahta açıkken gizlenir. */
 export function TabBar() {
-  const { session } = useAuth();
   const tasks = useTasks();
-  const mine = (tasks.data ?? []).filter((t) => t.assignee_id === session?.user.id && t.status !== "done").length;
+  const myDay = useMyDay();
+  const openToday = (myDay.data ?? []).filter((i) =>
+    tasks.data?.some((t) => t.id === i.task_id && t.status !== "done"),
+  ).length;
   const item = (to: string, icon: React.ReactNode, label: string, badge?: number) => (
     <NavLink to={to} end className={({ isActive }) => "et-tabbar__item" + (isActive ? " is-active" : "")}>
       <span className="et-tabbar__icon">
@@ -19,8 +20,9 @@ export function TabBar() {
   );
   return (
     <nav className="et-tabbar" aria-label="Ana gezinme">
-      {item("/", boardIcon, "Tahtalar")}
-      {item("/gorevler", tasksIcon, "Görevler", mine)}
+      {item("/bugun", sunIcon, "Bugün", openToday)}
+      {item("/gorevler", tasksIcon, "Görevler")}
+      {item("/tahtalar", boardIcon, "Tahtalar")}
       {item("/ayarlar", settingsIcon, "Ayarlar")}
     </nav>
   );

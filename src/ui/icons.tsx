@@ -141,3 +141,32 @@ export const sunIcon = createIcon(
 );
 // tabler: player-play (Odaklan)
 export const playIcon = createIcon(g(["M7 4v16l13 -8z"]), tabler);
+// tabler: clock-exclamation benzeri (Geciken)
+export const clockIcon = createIcon(
+  g(["M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M12 7v5l3 3"]),
+  tabler,
+);
+// tabler: user (Bana atanan)
+export const userIcon = createIcon(
+  g(["M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0", "M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"]),
+  tabler,
+);
+// tabler: filter (Filtre)
+export const filterIcon = createIcon(g(["M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227z"]), tabler);
+// tabler: sparkles (örnek proje)
+export const sparklesIcon = createIcon(
+  g([
+    "M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z",
+  ]),
+  tabler,
+);
+// tabler: photo (görsel)
+export const photoIcon = createIcon(
+  g([
+    "M15 8h.01",
+    "M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z",
+    "M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5",
+    "M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3",
+  ]),
+  tabler,
+);

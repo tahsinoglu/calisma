@@ -89,6 +89,7 @@ export function Sidebar({
 
   /** Projeyi aç: projede son açılan tahtaya git; tahta yoksa ilkini oluştur */
   const openProject = (p: Project) => {
+    if (boards.isLoading) return; // tahtalar gelmeden "tahta yok" sanıp yenisini açma
     const list = boardsByProject.get(p.id) ?? [];
     if (!list.length) return boardActions.addBoard(p.id);
     const last = localStorage.getItem(lastBoardKey(p.id));
@@ -190,7 +191,7 @@ export function Sidebar({
 
       {!mobile && (
         <div className="et-sidebar__nav">
-          <NavLink to="/gorevler?v=bugun" className="et-sidebar__link">
+          <NavLink to="/bugun" className="et-sidebar__link">
             <span className="et-row__icon">{sunIcon}</span>
             <span>Bugün</span>
           </NavLink>

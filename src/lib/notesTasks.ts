@@ -178,7 +178,63 @@ export function useMyDayMutations() {
   };
 }
 
+/** Önceki günlerden Bugün listesinde kalmış kayıtlar ("Dünden kalanlar") */
+export function useMyDayPast() {
+  return useQuery({
+    queryKey: ["myDay", "past", todayStr()],
+    queryFn: () =>
+      check<MyDayItem[]>(
+        supabase.from("my_day").select("task_id, day, position").lt("day", todayStr()).order("position"),
+      ),
+  });
+}
+
+/** Birden çok görevi bugüne taşı ya da eski kayıtları temizle */
+export function useMyDayBulk() {
+  const qc = useQueryClient();
+  const done = () => qc.invalidateQueries({ queryKey: ["myDay"] });
+  return {
+    carry: useMutation({
+      mutationFn: (ids: string[]) =>
+        check(
+          supabase.from("my_day").upsert(
+            ids.map((task_id, i) => ({ task_id, day: todayStr(), position: Date.now() / 1000 + i })),
+            { onConflict: "user_id,task_id" },
+          ),
+        ),
+      onSettled: done,
+    }),
+    clear: useMutation({
+      mutationFn: (ids: string[]) => check(supabase.from("my_day").delete().in("task_id", ids).lt("day", todayStr())),
+      onSettled: done,
+    }),
+  };
+}
+
+// ───────────── Odak süresi ─────────────
+// Görev başına toplam süre veritabanında (focus_seconds); günlük toplam bu cihazda tutulur (gün/hafta özeti için).
+const FOCUS_LOG_KEY = "et.focusLog";
+function readFocusLog(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(FOCUS_LOG_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+/** Verilen günlerde (YYYY-AA-GG) bu cihazda odaklanılan toplam saniye */
+export function focusSecondsOn(days: string[]): number {
+  const log = readFocusLog();
+  return days.reduce((sum, d) => sum + (log[d] ?? 0), 0);
+}
+
 export async function addFocusTime(taskId: string, seconds: number) {
   if (seconds < 5) return;
+  const log = readFocusLog();
+  const day = todayStr();
+  log[day] = (log[day] ?? 0) + Math.round(seconds);
+  // 60 günden eskiyi at
+  const cutoff = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
+  for (const k of Object.keys(log)) if (k < cutoff) delete log[k];
+  localStorage.setItem(FOCUS_LOG_KEY, JSON.stringify(log));
   await supabase.rpc("add_focus_time", { p_task: taskId, p_seconds: Math.round(seconds) });
 }

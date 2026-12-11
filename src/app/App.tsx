@@ -8,6 +8,8 @@ import { SetPasswordPage } from "../features/auth/SetPasswordPage";
 import { BoardPage } from "../features/boards/BoardPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { TasksPage } from "../features/tasks/TasksPage";
+import { TodayPage } from "../features/today/TodayPage";
+import { ProjectsPage } from "../features/projects/ProjectsPage";
 import { Toaster } from "../ui/toast";
 import { HomePage } from "./HomePage";
 import { Layout } from "./Layout";
@@ -68,7 +70,9 @@ function AppRoutes() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="t/:boardId" element={<BoardPage />} />
+        <Route path="bugun" element={<TodayPage />} />
         <Route path="gorevler" element={<TasksPage />} />
+        <Route path="tahtalar" element={<ProjectsPage />} />
         <Route path="ayarlar" element={<SettingsPage />} />
         <Route path="giris" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
