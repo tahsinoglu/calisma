@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Logo } from "../../ui/Logo";
+import { AuthShell, AuthSteps, PasswordInput } from "./AuthShell";
 import { useAuth } from "../../lib/auth";
 import { errorText, supabase } from "../../lib/supabase";
 import { translate } from "./LoginPage";
@@ -12,8 +12,6 @@ export function SetPasswordPage() {
   const askName = !profile?.display_name || profile.display_name === emailPrefix;
   const [name, setName] = useState(askName ? "" : profile?.display_name ?? "");
   const [pw, setPw] = useState("");
-  const [pw2, setPw2] = useState("");
-  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,7 +19,6 @@ export function SetPasswordPage() {
     e.preventDefault();
     setError(null);
     if (pw.length < 8) return setError("Şifre en az 8 karakter olmalı.");
-    if (pw !== pw2) return setError("Şifreler aynı değil.");
     setBusy(true);
     try {
       const { error: err } = await supabase.auth.updateUser({ password: pw });
@@ -39,69 +36,54 @@ export function SetPasswordPage() {
   };
 
   return (
-    <div className="et-auth">
-      <div className="et-auth__card">
-        <h1 className="et-auth__title">
-          <Logo className="et-auth__wordmark" />
-        </h1>
-        <h2 className="et-auth__heading">Şifreni belirle</h2>
-        <p className="et-auth__text">
+    <AuthShell home={false}>
+      <form className="au-form au-anim" onSubmit={save}>
+        <AuthSteps active={3} />
+        <h1 className="au-title">{askName ? "Son adım 🎉" : "Yeni şifreni belirle"}</h1>
+        <p className="au-sub">
           <b>{profile?.email}</b> doğrulandı. Bundan sonra e-posta ve bu şifreyle gireceksin; çıkış yapana kadar
           oturumun açık kalır.
         </p>
-        <form onSubmit={save}>
-          {/* Parola yöneticisi (iCloud Anahtar Zinciri vb.) hangi hesaba kaydedeceğini bilsin */}
-          <input type="email" autoComplete="username" value={profile?.email ?? ""} readOnly hidden />
-          {askName && (
-            <label className="et-field">
-              <span className="et-field__label">Adın</span>
-              <input
-                className="et-input"
-                autoComplete="name"
-                placeholder="Ad Soyad"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoFocus
-              />
-            </label>
-          )}
-          <label className="et-field">
-            <span className="et-field__label">Yeni şifre</span>
+        {/* Parola yöneticisi (iCloud Anahtar Zinciri vb.) hangi hesaba kaydedeceğini bilsin */}
+        <input type="email" autoComplete="username" value={profile?.email ?? ""} readOnly hidden />
+        {askName && (
+          <label className="au-field">
+            <span>Adın</span>
             <input
-              className="et-input"
-              type={show ? "text" : "password"}
-              autoComplete="new-password"
-              minLength={8}
-              value={pw}
-              onChange={(e) => setPw(e.target.value)}
-              autoFocus={!askName}
-              required
+              className="au-input"
+              autoComplete="name"
+              placeholder="Ad Soyad"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoFocus
             />
           </label>
-          <label className="et-field">
-            <span className="et-field__label">Yeni şifre (tekrar)</span>
-            <input
-              className="et-input"
-              type={show ? "text" : "password"}
-              autoComplete="new-password"
-              minLength={8}
-              value={pw2}
-              onChange={(e) => setPw2(e.target.value)}
-              required
-            />
-          </label>
-          <label className="et-auth__show">
-            <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Şifreyi göster
-          </label>
-          {error && <p className="et-auth__error">{error}</p>}
-          <button className="et-btn et-btn--primary et-btn--block" disabled={busy}>
-            {busy ? "Kaydediliyor…" : "Kaydet ve devam et"}
-          </button>
-          <button type="button" className="et-btn et-btn--ghost et-btn--block" onClick={() => setMustSetPassword(false)}>
+        )}
+        <label className="au-field">
+          <span>Şifre</span>
+          <PasswordInput
+            autoComplete="new-password"
+            minLength={8}
+            placeholder="En az 8 karakter"
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+            autoFocus={!askName}
+            required
+          />
+        </label>
+        <div className="au-meter" aria-hidden>
+          <span style={{ width: `${Math.min(100, (pw.length / 12) * 100)}%` }} className={pw.length >= 8 ? "is-ok" : ""} />
+        </div>
+        {error && <p className="au-error">{error}</p>}
+        <button className="au-btn" disabled={busy}>
+          {busy ? "Kaydediliyor…" : askName ? "Başla" : "Kaydet ve devam et"}
+        </button>
+        <p className="au-foot">
+          <button type="button" className="au-link" onClick={() => setMustSetPassword(false)}>
             Şimdilik geç
           </button>
-        </form>
-      </div>
-    </div>
+        </p>
+      </form>
+    </AuthShell>
   );
 }

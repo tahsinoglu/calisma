@@ -15,6 +15,10 @@ import { HomePage } from "./HomePage";
 import { Layout } from "./Layout";
 import { Splash } from "./Splash";
 import { LandingPage } from "../features/landing/LandingPage";
+import { lazy, Suspense } from "react";
+
+// Gizli yönetici paneli: ayrı parça olarak yüklenir, sitede bağlantısı yok
+const AdminPage = lazy(() => import("../features/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -68,6 +72,14 @@ function PublicRoutes() {
 function AppRoutes() {
   return (
     <Routes>
+      <Route
+        path="yonetim/*"
+        element={
+          <Suspense fallback={<Splash />}>
+            <AdminPage />
+          </Suspense>
+        }
+      />
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="t/:boardId" element={<BoardPage />} />

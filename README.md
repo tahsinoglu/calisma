@@ -286,3 +286,19 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
   en az seçili yazı boyutu, en çok 160) — büyük ekran görüntülerinde de okunur (`autoNote.ts`).
 - Görev listelerinde en son eklenen en üstte (Görevler, Bugün listesi, tahta paneli). Tarih gruplarında
   (Gecikmiş/Bugün/Yakında) en yakın tarih üstte; görselin yanındaki görev kartı eskiden yeniye kalır.
+
+### 19. Yeni giriş ekranı ve gizli yönetici paneli
+- Giriş/kayıt ekranı (`src/features/auth/AuthShell.tsx`, `auth.css`): geniş ekranda solda tanıtım paneli;
+  "Giriş yap / Kaydol" sekmesi, kayıtta 3 adım (E-posta → Kod → Şifre), 6 kutulu kod alanı (6. hanede
+  kendiliğinden doğrular), 60 sn sonra "Kodu tekrar gönder", şifreyi göster/gizle, son kullanılan e-posta
+  hatırlanır (`et.lastEmail`). Şifre ekranında tek şifre alanı + güç çubuğu.
+- Yönetici paneli: `/yonetim` (sitede bağlantısı yok; yönetici olmayan "404" görür). Sekmeler: Genel bakış
+  (sayılar + 30 günlük grafikler), Kullanıcılar (arama, sıralama, Excel/CSV), kullanıcı ayrıntısı (ekipler →
+  projeler → tahtalar, son görevler/notlar, cihazlar), Hareketler, Ayarlar.
+- Veritabanı: `supabase/migrations/20261218000015_yonetim.sql` — `app_admins`, `admin_settings`, `admin_*`
+  fonksiyonları (yalnız yönetici çağırabilir). Yönetici eklemek (kimlik koda yazılmaz):
+  `python3 scripts/sql.py -c "insert into public.app_admins(user_id) values ('<auth kullanıcı id>')"`
+- Yeni kayıt e-postası: `profiles` tablosuna kayıt düşünce `kick_admin_notify` → Edge Function
+  `admin-notify` (push-tick ile aynı `PUSH_CRON_SECRET` sırrıyla korunur) → Resend. Resend anahtarı ve alıcı
+  panelin Ayarlar sekmesinden girilir (`admin_settings`, istemciye geri dönmez). Yayın:
+  `curl -X POST "https://api.supabase.com/v1/projects/<ref>/functions/deploy?slug=admin-notify" -H "Authorization: Bearer <token>" --form-string 'metadata={"entrypoint_path":"index.ts","name":"admin-notify","verify_jwt":false}' -F "file=@supabase/functions/admin-notify/index.ts"`
