@@ -32,6 +32,7 @@ import { BoardTasksPanel } from "../tasks/BoardTasksPanel";
 import { CanvasTasks, type Box, type CanvasView } from "../tasks/CanvasTasks";
 import { BoardQuickAdd } from "../tasks/BoardQuickAdd";
 import { useNotes, useTasks } from "../../lib/notesTasks";
+import { ClaudeStatusPill } from "../export/ClaudeSend";
 import { ExportButton } from "../export/ExportButton";
 import { BoardTabs } from "./BoardTabs";
 import { lastBoardKey } from "./boardActions";
@@ -493,6 +494,7 @@ function BoardEditor({ board }: { board: LoadedBoard }) {
         }}
         renderTopRightUI={() => (
           <div className="et-top-right">
+          <ClaudeStatusPill boardId={board.id} />
           <ExportButton boardName={boardName} projectName={project?.name ?? null} />
           <Sidebar.Trigger
             name={PANEL}

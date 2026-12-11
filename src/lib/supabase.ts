@@ -56,6 +56,27 @@ export interface Project {
   icon?: string | null;
   /** #rrggbb (boşsa varsayılan renk) */
   color?: string | null;
+  /** "Claude'a gönder" paketlerinin gideceği Claude bağlantısının adı */
+  claude_target?: string | null;
+}
+
+export type ClaudeStatus = "sent" | "working" | "done" | "cancelled";
+export interface ClaudeRequest {
+  id: string;
+  workspace_id: string;
+  project_id: string;
+  board_id: string | null;
+  board_name: string;
+  target: string;
+  message: string;
+  options: Record<string, unknown>;
+  package_path: string | null;
+  status: ClaudeStatus;
+  result: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  done_at: string | null;
 }
 
 export interface Board {

@@ -23,6 +23,30 @@ export interface ExportInput {
   notes: Note[];
   tasks: Task[];
   members: Member[];
+  /** Claude'a gönderirken seçilenler (indirmede hepsi dahil) */
+  opts?: PackageOptions;
+}
+
+export interface PackageOptions {
+  notes: boolean;
+  tasks: "all" | "open" | "none";
+  /** "Tamamlandı" işaretli görselleri (ve notlarını) atla */
+  skipDone: boolean;
+  /** Görev kimliklerini yaz (Claude bitirdiğinde işaretleyebilsin) */
+  ids?: boolean;
+  /** Claude'a eklenen açıklama */
+  message?: string;
+}
+
+/** Tamamlandı işaretli görseller ve aynı gruptaki yazıları çıkarılmış öğe listesi */
+function sceneFor(input: ExportInput): readonly NonDeletedExcalidrawElement[] {
+  const all = input.api.getSceneElements();
+  if (!input.opts?.skipDone) return all;
+  const done = all.filter((el) => el.type === "image" && el.customData?.done);
+  if (!done.length) return all;
+  const ids = new Set(done.map((el) => el.id));
+  const groups = new Set(done.flatMap((el) => el.groupIds.slice(-1)));
+  return all.filter((el) => !ids.has(el.id) && !(el.type === "text" && el.groupIds.some((g) => groups.has(g))));
 }
 
 const MIME_EXT: Record<string, string> = {
@@ -143,17 +167,19 @@ function fmtDate(iso: string | null) {
 /** notlar.md içeriği. `withFiles` false ise (panoya kopyalama) dosya adları yazılmaz. */
 export function buildMarkdown(input: ExportInput, withFiles: boolean): string {
   const { api, boardId, boardName, projectName } = input;
-  const elements = api.getSceneElements();
+  const opts = input.opts;
+  const elements = sceneFor(input);
   const files = api.getFiles();
   const p = plan(elements, files);
   const byId = new Map(elements.map((el) => [el.id, el] as const));
   const who = (id: string | null) => input.members.find((m) => m.user_id === id)?.display_name || null;
 
   const notes = input.notes
-    .filter((n) => n.board_id === boardId)
+    .filter((n) => n.board_id === boardId && opts?.notes !== false)
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
   const tasks = input.tasks
     .filter((t) => t.board_id === boardId)
+    .filter((t) => (opts?.tasks === "none" ? false : opts?.tasks === "open" ? t.status !== "done" : true))
     .sort((a, b) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0) || a.created_at.localeCompare(b.created_at));
   const usedNotes = new Set<string>();
   const usedTasks = new Set<string>();
@@ -169,6 +195,7 @@ export function buildMarkdown(input: ExportInput, withFiles: boolean): string {
     const a = who(t.assignee_id);
     if (a) parts.push(`atanan: ${a}`);
     if (t.due_at) parts.push(`son tarih: ${fmtDate(t.due_at)}`);
+    if (opts?.ids) parts.push(`id: \`${t.id}\``);
     let s = `- [${t.status === "done" ? "x" : " "}] **${t.title}** — ${parts.join(" · ")}`;
     if (t.description.trim()) s += `\n${t.description.trim().split("\n").map((l) => "  " + l).join("\n")}`;
     return s;
@@ -190,6 +217,12 @@ export function buildMarkdown(input: ExportInput, withFiles: boolean): string {
   L.push("");
   L.push(`_musved'den dışa aktarıldı: ${fmtDate(new Date().toISOString())}_`);
   L.push("");
+  if (opts?.message?.trim()) {
+    L.push("## Claude'a not");
+    L.push("");
+    L.push(quote(opts.message.trim()));
+    L.push("");
+  }
   if (withFiles) {
     L.push("## Bu klasörde neler var");
     L.push("");
@@ -314,10 +347,10 @@ async function toPng(
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-/** Zip'i oluşturur ve indirir. */
-export async function exportZip(input: ExportInput): Promise<{ fileName: string; images: number; frames: number }> {
+/** Zip'in baytlarını üretir (indirme ve Claude'a gönderme ortak) */
+export async function buildZip(input: ExportInput): Promise<{ zip: Uint8Array; fileName: string; images: number; frames: number }> {
   const { api } = input;
-  const elements = api.getSceneElements();
+  const elements = sceneFor(input);
   if (!elements.length && !input.notes.some((n) => n.board_id === input.boardId))
     throw new Error("Tahta boş");
   const files = api.getFiles();
@@ -335,6 +368,12 @@ export async function exportZip(input: ExportInput): Promise<{ fileName: string;
 
   const zip = zipSync(entries, { level: 6 });
   const fileName = `${slug(input.boardName)}-claude.zip`;
+  return { zip, fileName, images: p.images.length, frames: p.frames.length };
+}
+
+/** Zip'i oluşturur ve indirir. */
+export async function exportZip(input: ExportInput): Promise<{ fileName: string; images: number; frames: number }> {
+  const { zip, fileName, images, frames } = await buildZip(input);
   const blob = new Blob([zip as BlobPart], { type: "application/zip" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -344,7 +383,7 @@ export async function exportZip(input: ExportInput): Promise<{ fileName: string;
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return { fileName, images: p.images.length, frames: p.frames.length };
+  return { fileName, images, frames };
 }
 
 export async function copyMarkdown(input: ExportInput): Promise<void> {

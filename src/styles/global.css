@@ -4240,3 +4240,145 @@ span.is-light {
   margin: 8px 2px 0;
   font-size: 13px;
 }
+
+/* ---------- Claude'a gönder ---------- */
+.et-claude-send {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.et-claude-send__help {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.et-claude-send__opts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.et-claude-send__opts legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+.et-check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.et-check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+.et-check-row.is-fixed {
+  color: var(--muted);
+  cursor: default;
+}
+.et-check-row.is-sub {
+  padding-left: 27px;
+  font-size: 13px;
+}
+.et-claude-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px 0 9px;
+  border: 0;
+  border-radius: var(--radius);
+  background: #f0eefc;
+  color: #5b5bd5;
+  font: 600 13px var(--font-ui);
+  cursor: pointer;
+}
+.et-claude-pill.is-working .et-claude-pill__dot {
+  animation: et-claude-spin 2.4s linear infinite;
+}
+.et-claude-pill.is-done {
+  background: #e6f6ec;
+  color: #2f9e5a;
+}
+.et-claude-pill__dot {
+  display: grid;
+}
+.et-claude-pill__dot svg {
+  width: 16px;
+  height: 16px;
+}
+@keyframes et-claude-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 767px) {
+  .et-claude-pill {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .et-claude-pill__label {
+    display: none;
+  }
+}
+.et-claude-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.et-claude-item {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.et-claude-item.is-done {
+  border-color: #b9e4c9;
+  background: #f3fbf6;
+}
+.et-claude-item.is-cancelled {
+  opacity: 0.6;
+}
+.et-claude-item__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.et-claude-item__status {
+  font-weight: 600;
+}
+.et-claude-item__meta {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.et-claude-item__msg,
+.et-claude-item__result {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.et-claude-item__result {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--island);
+}
+.et-claude-item__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .et-claude-pill.is-working .et-claude-pill__dot {
+    animation: none;
+  }
+}

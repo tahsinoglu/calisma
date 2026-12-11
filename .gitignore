@@ -7,3 +7,4 @@ dist
 *.log
 supabase/.temp
 *.tsbuildinfo
+gelen/

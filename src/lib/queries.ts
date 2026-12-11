@@ -28,7 +28,7 @@ export function useProjects() {
       check<Project[]>(
         supabase
           .from("projects")
-          .select("id, name, position, archived_at, icon, color")
+          .select("id, name, position, archived_at, icon, color, claude_target")
           .eq("workspace_id", ws)
           .order("position"),
       ),
@@ -129,6 +129,9 @@ export function useTreeMutations() {
     ),
     setProjectIcon: m(({ id, icon, color }: { id: string; icon: string | null; color: string | null }) =>
       check(supabase.from("projects").update({ icon, color }).eq("id", id)),
+    ),
+    setProjectClaudeTarget: m(({ id, target }: { id: string; target: string | null }) =>
+      check(supabase.from("projects").update({ claude_target: target }).eq("id", id)),
     ),
     archiveProject: m(({ id, archived }: { id: string; archived: boolean }) =>
       check(

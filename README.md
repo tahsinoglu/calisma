@@ -266,3 +266,17 @@ Kullanım: **Ayarlar → Bildirimler → Bildirimleri aç** (her cihazda ayrı).
   `objectsSnapModeEnabled`, varsayılan açık, Tercihler'den kapatılabilir, `et.snap`). Destekleyen telefonda kısa titreşim.
 - **Görsel "tamamlandı":** görsel seçilince sağ üst köşesinde daire çıkar; dokununca yeşil tik olur ve görsel soluklaşır
   (öğenin `customData.done`, opaklık %45). Tekrar dokununca geri alınır, herkes görür, geri al ile de geri alınır.
+
+### 17. Claude'a gönder (gelen kutusu)
+- **Veritabanı:** `supabase/migrations/20261217000014_claude_gelen_kutusu.sql` (uygulandı): `projects.claude_target`,
+  `claude_requests` tablosu (durum: sent → working → done / cancelled), özel `claude-inbox` dosya alanı
+  (yol `<proje_id>/<istek_id>.zip`, yalnız projeye erişenler).
+- **Uygulama:** tahtada **Paylaş → Claude'a gönder…**. Pencerede Claude bağlantısının adı (projeye kaydedilir),
+  pakete girecekler (notlar, görevler / yalnız bitmemişler, "tamamlandı" görselleri atla) ve Claude'a not.
+  Gönderince tahtanın sağ üstünde rozet: "Claude'da" → "Claude çalışıyor" → yeşil "Tamamlandı". Rozete dokununca
+  geçmiş, Claude'un özeti, "İptal et" / "Tamamlandı say".
+- **Claude oturumu tarafı** (`scripts/claude_inbox.py`, Management API ile, servis anahtarı çalışırken okunur, yazılmaz):
+  - `python3 scripts/claude_inbox.py list --target "<bağlantı adı>"` — bekleyenler
+  - `python3 scripts/claude_inbox.py get <id>` — paketi `gelen/<id>/` içine açar (git dışı), durumu "çalışıyor" yapar
+  - `python3 scripts/claude_inbox.py done <id> --summary "..." --tasks <görev-id>,...` — tamamlandı + görevler bitti
+- Oturuma "**<bağlantı adı> gelen kutusuna bak**" demek yeterli; istenirse zamanlanmış görevle düzenli baktırılabilir.

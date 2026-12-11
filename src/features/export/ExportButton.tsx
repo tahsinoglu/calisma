@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { Menu } from "../../ui/Menu";
-import { ExportIcon, copyIcon } from "../../ui/icons";
+import { ExportIcon, copyIcon, sparklesIcon } from "../../ui/icons";
+import { useProjects } from "../../lib/queries";
+import { SendToClaudeDialog } from "./ClaudeSend";
 import { toast } from "../../ui/toast";
 import { errorText } from "../../lib/supabase";
 import { useMembers } from "../../lib/queries";
@@ -8,9 +10,12 @@ import { useNotes, useTasks } from "../../lib/notesTasks";
 import { useBoard } from "../boards/boardContext";
 import { copyMarkdown, exportZip, type ExportInput } from "./claudeExport";
 
-/** Tahtanın sağ üstündeki "Dışa aktar" düğmesi (yapay zekâ araçları ve paylaşım için paket) */
+/** Tahtanın sağ üstündeki "Paylaş" düğmesi: Claude'a gönder, zip indir, Markdown kopyala */
 export function ExportButton({ boardName, projectName }: { boardName: string; projectName: string | null }) {
-  const { api, boardId } = useBoard();
+  const { api, boardId, projectId } = useBoard();
+  const projects = useProjects();
+  const project = projects.data?.find((p) => p.id === projectId) ?? null;
+  const [sending, setSending] = useState(false);
   const notes = useNotes();
   const tasks = useTasks();
   const members = useMembers();
@@ -66,15 +71,15 @@ export function ExportButton({ boardName, projectName }: { boardName: string; pr
         ref={ref}
         type="button"
         className="sidebar-trigger__label-element et-export-trigger"
-        title="Dışa aktar: tahtayı, notları ve görevleri tek dosyada indir"
-        aria-label="Dışa aktar"
+        title="Paylaş: Claude'a gönder ya da tahtayı, notları ve görevleri tek dosyada indir"
+        aria-label="Paylaş"
         aria-expanded={open}
         disabled={busy}
         onClick={() => setOpen((v) => !v)}
       >
         <div className="sidebar-trigger">
           <div>{ExportIcon}</div>
-          <div className="sidebar-trigger__label et-export-trigger__label">{busy ? "Hazırlanıyor…" : "Dışa aktar"}</div>
+          <div className="sidebar-trigger__label et-export-trigger__label">{busy ? "Hazırlanıyor…" : "Paylaş"}</div>
         </div>
       </button>
       {open && ref.current && (
@@ -82,9 +87,21 @@ export function ExportButton({ boardName, projectName }: { boardName: string; pr
           anchor={ref.current}
           onClose={() => setOpen(false)}
           items={[
+            ...(project
+              ? [{ label: "Claude'a gönder…", icon: sparklesIcon, onSelect: () => setSending(true) }]
+              : []),
             { label: "Zip olarak indir (PNG + notlar.md)", icon: ExportIcon, onSelect: downloadZip },
             { label: "Markdown'ı panoya kopyala", icon: copyIcon, onSelect: copy },
           ]}
+        />
+      )}
+      {sending && project && (
+        <SendToClaudeDialog
+          project={project}
+          boardId={boardId}
+          boardName={boardName}
+          makeInput={input}
+          onClose={() => setSending(false)}
         />
       )}
     </>
